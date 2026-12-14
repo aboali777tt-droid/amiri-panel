@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة المطور - توليد أكواد دفتر حسابات العامري</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #151f32;
+      --input: #0f172a;
+      --border: #26344d;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .container { max-width: 540px; margin: 0 auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    h2 {
+      margin: 0 0 14px; font-size: 18px; color: var(--accent);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    input {
+      width: 100%; padding: 12px 14px; margin-bottom: 10px;
+      background: var(--input); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      font-size: 14px; outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    .input-row {
+      display: flex; gap: 8px; align-items: stretch; margin-bottom: 10px;
+    }
+    .input-row input { margin-bottom: 0; flex: 1; }
+    .btn {
+      width: 100%; padding: 13px; border: none; border-radius: 10px;
+      font-size: 15px; font-weight: bold; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:active { opacity: 0.8; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-blue { background: #0284c7; color: #fff; }
+    .btn-sky { background: rgba(56,189,248,0.18); color: #38bdf8; border: 1px solid rgba(56,189,248,0.4); }
+    .btn-sm { width: auto; padding: 8px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-amber { background: var(--amber); color: #0b1120; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-gray { background: #334155; color: #fff; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; padding: 0 4px;
+    }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: bold; }
+    .badge-active { background: rgba(16,185,129,0.2); color: #34d399; }
+    .badge-blocked { background: rgba(239,68,68,0.2); color: #f87171; }
+    .badge-dev { background: rgba(56,189,248,0.18); color: #38bdf8; }
+    .result-box {
+      display: none; margin-top: 14px; padding: 14px;
+      background: #0a1929; border: 1px dashed var(--green); border-radius: 12px;
+    }
+    .code-line {
+      background: #060d18; padding: 10px; border-radius: 8px;
+      font-family: monospace; font-size: 14px; color: #34d399;
+      word-break: break-all; margin: 6px 0 8px; direction: ltr; text-align: center;
+      cursor: pointer; user-select: all;
+    }
+    .sub-item {
+      background: var(--input); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-top: 10px;
+    }
+    .sub-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .sub-name { font-weight: bold; font-size: 15px; }
+    .sub-meta { font-size: 12px; color: var(--muted); line-height: 1.7; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #10b981; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: bold; display: none; z-index: 999;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4); white-space: nowrap; max-width: 92vw;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .hidden { display: none !important; }
+    .hint { font-size: 12px; color: var(--muted); margin: -4px 0 10px; text-align: center; }
+    .err-box {
+      color: #f87171; margin-top: 12px; font-size: 13px;
+      text-align: center; font-weight: bold; line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- شاشة تسجيل دخول المطور -->
+  <div id="loginBox" class="card" style="margin-top: 40px;">
+    <h2>🔐 دخول لوحة مطور العامري</h2>
+    <p class="hint">أدخل كلمة السر (ADMIN_PASS) — تعمل مباشرة بدون VPN</p>
+    <input type="text" id="adminPassInput" placeholder="اكتب كلمة سر المطور هنا..." dir="ltr" onkeydown="if(event.key==='Enter') loginAdmin()" />
+    <button class="btn btn-blue" onclick="loginAdmin()">دخول للوحة السحابية</button>
+    <div id="loginErr" class="err-box"></div>
+  </div>
+
+  <!-- لوحة التحكم الرئيسية -->
+  <div id="dashboard" class="hidden">
+    <div class="topbar">
+      <span style="font-weight:bold; font-size:15px;">☁️ السيرفر متصل (بدون VPN)</span>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-sm btn-gray" onclick="loadLicenses()">🔄 تحديث</button>
+        <button class="btn btn-sm btn-red" onclick="logoutAdmin()">خروج</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🔐 مولّد أكواد التفعيل - دفتر حسابات العامري</h2>
+      <input type="text" id="custName" placeholder="اسم المشترك (مثال: بقالة الأمانة)" />
+      <input type="tel" id="custPhone" placeholder="رقم هاتف المشترك (77XXXXXXX)" />
+
+      <div class="input-row">
+        <input type="text" id="custDevice" placeholder="معرّف جهاز العميل (اختياري للأوفلاين AMIRI-...)" dir="ltr" />
+        <button type="button" class="btn btn-sm btn-sky" style="white-space:nowrap;" onclick="smartPasteDevice()">📥 لصق ذكي</button>
+      </div>
+
+      <button class="btn btn-green" id="createBtn" onclick="createLicense()">⚡ توليد كود التفعيل وتسجيل المشترك</button>
+
+      <div id="resultBox" class="result-box">
+        <div style="font-size:13px; color:#94a3b8;">كود التفعيل السحابي (يعمل حتى 3 أجهزة):</div>
+        <div id="resCode" class="code-line" onclick="copyPureCode()" title="اضغط للنسخ الصافي"></div>
+        <div class="actions" style="margin-top:0; margin-bottom:10px;">
+          <button class="btn btn-sm btn-sky" onclick="copyPureCode()">📋 نسخ الكود صافي</button>
+        </div>
+
+        <div id="resOfflineWrap" class="hidden">
+          <div style="font-size:13px; color:#94a3b8;">شهادة التفعيل الأوفلاين (لهذا الجهاز فقط بدون نت):</div>
+          <div id="resOffline" class="code-line" style="font-size:11px; color:#38bdf8;" onclick="copyPureOffline()" title="اضغط للنسخ الصافي"></div>
+          <div class="actions" style="margin-top:0; margin-bottom:10px;">
+            <button class="btn btn-sm btn-sky" onclick="copyPureOffline()">🔓 نسخ شهادة الأوفلاين صافية</button>
+          </div>
+        </div>
+
+        <div class="actions" style="border-top:1px solid #1e293b; padding-top:10px;">
+          <button class="btn btn-sm btn-green" onclick="copyLastResult()">📝 نسخ الرسالة كاملة</button>
+          <button class="btn btn-sm btn-blue" onclick="sendWhatsApp()">💬 إرسال عبر واتساب</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📋 سجل المشتركين (نظام النقل حتى 3 أجهزة)</h2>
+      <input type="text" id="searchInput" placeholder="🔍 ابحث بالاسم أو رقم الهاتف أو الكود..." oninput="renderList()" />
+      <div id="listCount" class="hint">جاري تحميل المشتركين...</div>
+      <div id="subscribersList"></div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const API_URL = 'https://amiri-proxy.vercel.app';
+  let adminPass = localStorage.getItem('amiri_admin_pass') || '';
+  let allLicenses = [];
+  let lastCreated = null;
+  let toastTimer = null;
+
+  function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.background = isError ? '#ef4444' : '#10b981';
+    t.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3000);
+  }
+
+  function extractDeviceId(raw) {
+    if (!raw) return '';
+    const text = String(raw).trim();
+    const match = text.match(/AMIRI-[A-Za-z0-9_-]+/i);
+    return match ? match[0] : text.replace(/\s+/g, '');
+  }
+
+  function fallbackCopy(text, label) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    if (ok) showToast(label);
+    else showToast('اضغط مطولاً على الكود لنسخه', true);
+  }
+
+  function copyText(text, label = 'تم النسخ') {
+    if (!text) return showToast('لا يوجد نص للنسخ', true);
+    const clean = String(text).trim();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(clean)
+        .then(() => showToast(label))
+        .catch(() => fallbackCopy(clean, label));
+    } else {
+      fallbackCopy(clean, label);
+    }
+  }
+
+  async function smartPasteDevice() {
+    const inp = document.getElementById('custDevice');
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      try {
+        const clip = await navigator.clipboard.readText();
+        if (!clip || !clip.trim()) {
+          return showToast('الحافظة فارغة', true);
+        }
+        const cleanId = extractDeviceId(clip);
+        inp.value = cleanId;
+        showToast('تم لصق وتنظيف معرّف الجهاز بنجاح');
+        return;
+      } catch (e) {}
+    }
+    inp.focus();
+    showToast('ألصق داخل الخانة وسيتم استخراج المعرّف تلقائياً');
+  }
+
+  document.getElementById('custDevice').addEventListener('paste', () => {
+    setTimeout(() => {
+      const inp = document.getElementById('custDevice');
+      const cleanId = extractDeviceId(inp.value);
+      if (cleanId && cleanId !== inp.value.trim()) {
+        inp.value = cleanId;
+        showToast('تم استخراج معرّف الجهاز الصافي تلقائياً');
+      }
+    }, 30);
+  });
+
+  async function apiFetch(path, method = 'GET', body = null) {
+    const opts = {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        'x-admin-pass': adminPass
+      }
+    };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(API_URL + path, opts);
+    const text = await res.text();
+    try {
+      return JSON.parse(text);
+    } catch {
+      return { ok: false, error: 'رد غير متوقع (' + res.status + '): ' + text.slice(0, 100) };
+    }
+  }
+
+  async function loginAdmin() {
+    const errBox = document.getElementById('loginErr');
+    errBox.textContent = 'جاري الاتصال بالسيرفر...';
+    const val = document.getElementById('adminPassInput').value.trim();
+    if (!val) {
+      errBox.textContent = 'أدخل كلمة السر أولاً';
+      return;
+    }
+    adminPass = val;
+    try {
+      const data = await apiFetch('/api/admin/list');
+      if (!data.ok) {
+        adminPass = '';
+        errBox.textContent = 'رد السيرفر: ' + (data.error || 'خطأ غير معروف');
+        return;
+      }
+      errBox.textContent = '';
+      localStorage.setItem('amiri_admin_pass', adminPass);
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('dashboard').classList.remove('hidden');
+      allLicenses = data.licenses || [];
+      renderList();
+      showToast('تم الدخول بنجاح');
+    } catch (e) {
+      errBox.textContent = 'فشل الاتصال: ' + e.message;
+    }
+  }
+
+  function logoutAdmin() {
+    localStorage.removeItem('amiri_admin_pass');
+    adminPass = '';
+    location.reload();
+  }
+
+  async function loadLicenses() {
+    try {
+      const data = await apiFetch('/api/admin/list');
+      if (!data.ok) return showToast(data.error || 'فشل التحديث', true);
+      allLicenses = data.licenses || [];
+      renderList();
+      showToast('تم تحديث سجل المشتركين');
+    } catch (e) {
+      showToast('خطأ في الاتصال بالسيرفر', true);
+    }
+  }
+
+  function showResultBox(info) {
+    lastCreated = info;
+    document.getElementById('resCode').textContent = info.license_code || '';
+    if (info.offline_token) {
+      document.getElementById('resOffline').textContent = info.offline_token;
+      document.getElementById('resOfflineWrap').classList.remove('hidden');
+    } else {
+      document.getElementById('resOffline').textContent = '';
+      document.getElementById('resOfflineWrap').classList.add('hidden');
+    }
+    const box = document.getElementById('resultBox');
+    box.style.display = 'block';
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  async function createLicense() {
+    const customer_name = document.getElementById('custName').value.trim();
+    const phone = document.getElementById('custPhone').value.trim();
+    const device_id = extractDeviceId(document.getElementById('custDevice').value);
+    if (!customer_name || !phone) return showToast('أدخل اسم المشترك ورقم الهاتف', true);
+
+    const btn = document.getElementById('createBtn');
+    btn.disabled = true;
+    btn.textContent = 'جاري التوليد والحفظ في السحابة...';
+    try {
+      const data = await apiFetch('/api/admin/create', 'POST', {
+        customer_name, phone, device_id, max_devices: 3
+      });
+      if (!data.ok) return showToast(data.error || 'فشل الإنشاء', true);
+
+      showResultBox({ ...data, customer_name, phone });
+      document.getElementById('custName').value = '';
+      document.getElementById('custPhone').value = '';
+      document.getElementById('custDevice').value = '';
+      showToast('تم توليد الكود وحفظ العميل بنجاح!');
+      loadLicenses();
+    } catch (e) {
+      showToast('خطأ في الاتصال بالسيرفر', true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '⚡ توليد كود التفعيل وتسجيل المشترك';
+    }
+  }
+
+  function buildWhatsAppMessage(item) {
+    let msg = `أهلاً بك أخي *${item.customer_name}* في تطبيق *دفتر حسابات العامري* 📒\n\n`;
+    msg += `🔑 *كود التفعيل الخاص بك:*\n${item.license_code}\n`;
+    msg += `📱 (يسمح لك بالتفعيل حتى 3 أجهزة عند تغيير هاتفك)\n`;
+    if (item.offline_token) {
+      msg += `\n🔓 *كود التفعيل بدون إنترنت (أوفلاين لهذا الجهاز):*\n${item.offline_token}\n`;
+    }
+    msg += `\nنتمنى لك تجارة رابحة ومباركة 🌹`;
+    return msg;
+  }
+
+  function copyPureCode() {
+    if (!lastCreated || !lastCreated.license_code) return;
+    copyText(lastCreated.license_code, 'تم نسخ كود التفعيل صافي');
+  }
+
+  function copyPureOffline() {
+    if (!lastCreated || !lastCreated.offline_token) return;
+    copyText(lastCreated.offline_token, 'تم نسخ شهادة الأوفلاين صافية');
+  }
+
+  function copyLastResult() {
+    if (!lastCreated) return;
+    copyText(buildWhatsAppMessage(lastCreated), 'تم نسخ رسالة التفعيل الكاملة');
+  }
+
+  function sendWhatsApp() {
+    if (!lastCreated) return;
+    let p = String(lastCreated.phone || '').replace(/\D/g, '');
+    if (p.length === 9 && p.startsWith('7')) p = '967' + p;
+    window.open(`https://wa.me/${p}?text=${encodeURIComponent(buildWhatsAppMessage(lastCreated))}`, '_blank');
+  }
+
+  async function transferDevice(code, name) {
+    const rawDev = prompt(`نقل اشتراك (${name}) لجهاز جديد:\nألصق معرّف الجهاز الجديد (AMIRI-...):`);
+    const cleanDev = extractDeviceId(rawDev);
+    if (!cleanDev) return;
+    try {
+      const data = await apiFetch('/api/admin/transfer', 'POST', {
+        license_code: code,
+        new_device_id: cleanDev
+      });
+      if (!data.ok) return showToast(data.error || 'فشل النقل', true);
+      const item = allLicenses.find(x => x.license_code === code) || {};
+      showResultBox({
+        license_code: code,
+        offline_token: data.offline_token,
+        customer_name: item.customer_name || name,
+        phone: item.phone || ''
+      });
+      copyText(data.offline_token, `تم النقل (${data.used_devices}/${data.max_devices}) ونسخ الشهادة صافية!`);
+      loadLicenses();
+    } catch (e) {
+      showToast('خطأ في الاتصال', true);
+    }
+  }
+
+  async function updateStatus(code, action, confirmMsg) {
+    if (!confirm(confirmMsg)) return;
+    try {
+      const data = await apiFetch('/api/admin/update', 'POST', { license_code: code, action });
+      if (!data.ok) return showToast(data.error || 'فشلت العملية', true);
+      showToast('تم تنفيذ العملية بنجاح');
+      loadLicenses();
+    } catch (e) {
+      showToast('خطأ في الاتصال', true);
+    }
+  }
+
+  function renderList() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const filtered = allLicenses.filter(item =>
+      (item.customer_name || '').toLowerCase().includes(q) ||
+      (item.phone || '').toLowerCase().includes(q) ||
+      (item.license_code || '').toLowerCase().includes(q)
+    );
+    document.getElementById('listCount').textContent = `إجمالي المشتركين: ${filtered.length}`;
+    const wrap = document.getElementById('subscribersList');
+    if (!filtered.length) {
+      wrap.innerHTML = '<div class="hint" style="padding:16px;">لا يوجد مشتركون مطابقون للبحث</div>';
+      return;
+    }
+    wrap.innerHTML = filtered.map(item => {
+      let devs = [];
+      try { devs = JSON.parse(item.devices_json || '[]'); } catch(e) {}
+      const isActive = item.status === 'active';
+      const safeName = String(item.customer_name || '').replace(/['"\\]/g, '');
+      return `
+        <div class="sub-item">
+          <div class="sub-head">
+            <span class="sub-name">${item.customer_name}</span>
+            <span class="badge ${isActive ? 'badge-active' : 'badge-blocked'}">${isActive ? 'نشط' : 'موقوف'}</span>
+          </div>
+          <div class="sub-meta">
+            📞 الهاتف: <b>${item.phone}</b><br/>
+            🔑 الكود: <b style="color:#34d399; direction:ltr; display:inline-block;">${item.license_code}</b>
+            <span class="badge badge-dev">${devs.length} / ${item.max_devices} أجهزة</span><br/>
+            ${devs.length ? `📱 الأجهزة: <span style="direction:ltr; display:inline-block; color:#cbd5e1;">${devs.join(' , ')}</span>` : '📱 لم يُربط بجهاز بعد'}
+          </div>
+          <div class="actions">
+            <button class="btn btn-sm btn-green" onclick="copyText('${item.license_code}', 'تم نسخ الكود صافي')">📋 نسخ الكود</button>
+            <button class="btn btn-sm btn-blue" onclick="transferDevice('${item.license_code}', '${safeName}')">📲 نقل لجهاز جديد</button>
+            <button class="btn btn-sm btn-amber" onclick="updateStatus('${item.license_code}', 'reset_devices', 'هل تريد تصفير عدّاد الأجهزة الـ 3 لهذا المشترك؟')">♻️ تصفير الأجهزة</button>
+            ${isActive
+              ? `<button class="btn btn-sm btn-red" onclick="updateStatus('${item.license_code}', 'block', 'هل تريد إيقاف اشتراك هذا العميل؟')">⛔ إيقاف</button>`
+              : `<button class="btn btn-sm btn-green" onclick="updateStatus('${item.license_code}', 'unblock', 'هل تريد إعادة تفعيل هذا العميل؟')">✅ تفعيل</button>`
+            }
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  if (adminPass) {
+    document.getElementById('adminPassInput').value = adminPass;
+    loginAdmin();
+  }
+</script>
+</body>
+</html>
