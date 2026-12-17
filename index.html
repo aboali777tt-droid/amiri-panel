@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com;" />
   <title>إدارة العامري Pro — لوحة التحكم السحابية</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -135,31 +136,29 @@
 
     #toast { position: fixed; top: -80px; left: 50%; transform: translateX(-50%); z-index: 99999; background: var(--navy); color: var(--gold-light); border: 1.5px solid var(--gold); padding: 10px 18px; border-radius: 12px; font-size: 13px; font-weight: 800; transition: top 0.3s ease; white-space: nowrap; }
     #toast.show { top: 16px; }
+
+    button, a, [role="button"], [onclick], .btn, .nav-btn, .sub-act-btn, .ic-btn {
+      -webkit-tap-highlight-color: rgba(245, 158, 11, 0.25) !important;
+      transition: transform 0.1s ease, opacity 0.1s ease, filter 0.1s ease !important;
+      cursor: pointer;
+    }
+    button:active, a:active, [role="button"]:active, [onclick]:active, .btn:active, .nav-btn:active, .sub-act-btn:active, .ic-btn:active {
+      transform: scale(0.95) !important;
+      opacity: 0.82 !important;
+      filter: brightness(0.92) !important;
+    }
   </style>
-  <style>
-  button, a, [role="button"], [onclick], .btn, .nav-btn, .sub-act-btn, .ic-btn {
-    -webkit-tap-highlight-color: rgba(245, 158, 11, 0.25) !important;
-    transition: transform 0.1s ease, opacity 0.1s ease, filter 0.1s ease !important;
-    cursor: pointer;
-  }
-  button:active, a:active, [role="button"]:active, [onclick]:active, .btn:active, .nav-btn:active, .sub-act-btn:active, .ic-btn:active {
-    transform: scale(0.95) !important;
-    opacity: 0.82 !important;
-    filter: brightness(0.92) !important;
-  }
-</style>
 </head>
 <body>
   <div id="toast">تم الحفظ بنجاح</div>
 
-  <!-- شاشة تسجيل دخول المدير الآمنة (Firebase Auth) -->
   <div id="login-screen">
     <div class="login-card">
       <div class="login-logo">🛡️</div>
       <h1>إدارة العامري Pro</h1>
       <p>تسجيل دخول المدير الآمن (محمي بـ Firebase)</p>
-      <input type="email" id="admin-email-input" class="login-input" placeholder="البريد الإلكتروني للمدير" />
-      <input type="password" id="admin-pass-input" class="login-input" placeholder="كلمة المرور" />
+      <input type="email" id="admin-email-input" class="login-input" placeholder="البريد الإلكتروني للمدير" autocomplete="username" />
+      <input type="password" id="admin-pass-input" class="login-input" placeholder="كلمة المرور" autocomplete="current-password" />
       <button type="button" id="login-btn" class="btn-gold" onclick="doAdminLogin()">🔐 دخول آمن للوحة</button>
       <div id="login-err" style="color:#f87171;font-size:12.5px;font-weight:800;margin-top:10px;min-height:18px;"></div>
     </div>
@@ -226,7 +225,7 @@
     <section id="tab-updates" class="tab-page">
       <div class="panel-card">
         <div class="card-title">☁️ مركز تحديث التطبيق (APK / MediaFire)</div>
-        <div class="field"><label>رقم الإصدار الجديد</label><input type="text" id="upd-version" dir="ltr" placeholder="1.3" /></div>
+        <div class="field"><label>رقم الإصدار الجديد</label><input type="text" id="upd-version" dir="ltr" placeholder="1.2" /></div>
         <div class="field"><label>رابط التحميل المباشر (MediaFire أو APK)</label><input type="url" id="upd-url" dir="ltr" placeholder="https://www.mediafire.com/file/..." /></div>
         <div class="field"><label>ما الجديد في هذا الإصدار؟</label><textarea id="upd-notes" placeholder="• تحسينات ومزايا جديدة"></textarea></div>
         <div class="toggle-row">
@@ -279,8 +278,89 @@
       update: { active: false, version: '1.2', url: '', notes: '', force: true, updatedAt: '' }
     };
 
-    const getToken = () => sessionStorage.getItem('amiri_fb_id_token') || '';
-    const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const ID_TOKEN_KEY = 'amiri_fb_id_token';
+    const REFRESH_TOKEN_KEY = 'amiri_fb_refresh_token';
+    const EXPIRY_KEY = 'amiri_fb_token_expires_at';
+    const getToken = () => localStorage.getItem(ID_TOKEN_KEY) || '';
+    let sessionRevision = 0;
+    let refreshInFlight;
+    let lastRefresh;
+
+    class InvalidSession extends Error {}
+    class SessionChanged extends Error {}
+
+    function storeSession(idToken, refreshToken, expiresIn) {
+      const seconds = Number(expiresIn);
+      if (!idToken || !refreshToken || !Number.isFinite(seconds) || seconds <= 0) {
+        throw new Error('Unexpected Firebase token response');
+      }
+      localStorage.setItem(ID_TOKEN_KEY, idToken);
+      localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+      localStorage.setItem(EXPIRY_KEY, String(Date.now() + seconds * 1000));
+    }
+
+    function refreshSession() {
+      const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
+      if (!refreshToken) throw new InvalidSession();
+      const revision = sessionRevision;
+      if (refreshInFlight && refreshInFlight.revision === revision && refreshInFlight.refreshToken === refreshToken) {
+        return refreshInFlight.promise;
+      }
+      const priorToken = getToken();
+      const flight = { revision, refreshToken };
+      refreshInFlight = flight;
+      flight.promise = (async () => {
+        const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_API_KEY}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refreshToken })
+        });
+        const data = await res.json();
+        if (revision !== sessionRevision || refreshToken !== localStorage.getItem(REFRESH_TOKEN_KEY)) {
+          throw new SessionChanged();
+        }
+        if (!res.ok) {
+          const code = String(data.error?.message || '').split(':')[0].trim();
+          if (['TOKEN_EXPIRED', 'USER_DISABLED', 'USER_NOT_FOUND', 'INVALID_REFRESH_TOKEN'].includes(code)) {
+            throw new InvalidSession();
+          }
+          throw new Error('Firebase token refresh failed');
+        }
+        storeSession(data.id_token, data.refresh_token, data.expires_in);
+        lastRefresh = { revision, priorToken, token: data.id_token };
+        return data.id_token;
+      })().finally(() => { if (refreshInFlight === flight) refreshInFlight = undefined; });
+      return flight.promise;
+    }
+
+    const authDenied = res => res.status === 401 || res.status === 403;
+
+    async function firebaseRequest(send) {
+      const revision = sessionRevision;
+      let token = getToken();
+      if (!token || Number(localStorage.getItem(EXPIRY_KEY)) <= Date.now() + 60000) {
+        token = await refreshSession();
+      }
+      if (revision !== sessionRevision || token !== getToken()) throw new SessionChanged();
+      let res = await send(token);
+      const currentToken = getToken();
+      if (revision !== sessionRevision || !currentToken ||
+          (currentToken !== token && !(lastRefresh?.revision === revision &&
+            lastRefresh.priorToken === token && lastRefresh.token === currentToken))) {
+        throw new SessionChanged();
+      }
+      if (authDenied(res)) {
+        token = currentToken !== token ? currentToken : await refreshSession();
+        if (revision !== sessionRevision || token !== getToken()) throw new SessionChanged();
+        res = await send(token);
+        if (revision !== sessionRevision || token !== getToken()) throw new SessionChanged();
+        if (authDenied(res)) throw new InvalidSession();
+      }
+      return res;
+    }
+
+    const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    const handlerArg = value => esc(JSON.stringify(String(value)));
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -289,7 +369,6 @@
       window._tTimer = setTimeout(() => t.classList.remove('show'), 2800);
     }
 
-    // تسجيل الدخول الحقيقي عبر Firebase Auth
     async function doAdminLogin() {
       const email = document.getElementById('admin-email-input').value.trim();
       const password = document.getElementById('admin-pass-input').value;
@@ -310,8 +389,11 @@
           btn.disabled = false; btn.textContent = '🔐 دخول آمن للوحة';
           return;
         }
-        sessionStorage.setItem('amiri_fb_id_token', data.idToken);
+        storeSession(data.idToken, data.refreshToken, data.expiresIn);
+        sessionRevision++;
+        sessionStorage.removeItem(ID_TOKEN_KEY);
         localStorage.setItem('amiri_last_admin_email', email);
+        document.getElementById('admin-pass-input').value = '';
         document.getElementById('login-screen').style.display = 'none';
         loadAllCloudData(false);
       } catch (e) {
@@ -321,7 +403,11 @@
     }
 
     function lockAdminPanel() {
-      sessionStorage.removeItem('amiri_fb_id_token');
+      sessionRevision++;
+      sessionStorage.removeItem(ID_TOKEN_KEY);
+      localStorage.removeItem(ID_TOKEN_KEY);
+      localStorage.removeItem(REFRESH_TOKEN_KEY);
+      localStorage.removeItem(EXPIRY_KEY);
       document.getElementById('admin-pass-input').value = '';
       document.getElementById('login-screen').style.display = 'flex';
     }
@@ -329,7 +415,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       const savedEmail = localStorage.getItem('amiri_last_admin_email');
       if (savedEmail) document.getElementById('admin-email-input').value = savedEmail;
-      if (getToken()) {
+      if (getToken() || localStorage.getItem(REFRESH_TOKEN_KEY)) {
         document.getElementById('login-screen').style.display = 'none';
         loadAllCloudData(false);
       }
@@ -343,19 +429,12 @@
     }
 
     async function loadAllCloudData(notify = false) {
-      const token = getToken();
-      if (!token) { lockAdminPanel(); return; }
       const dot = document.getElementById('cloud-dot');
       const txt = document.getElementById('cloud-status-txt');
       txt.textContent = 'جاري المزامنة...';
 
       try {
-        const res = await fetch(`${FIREBASE_DB_URL}/amiri_panel.json?auth=${encodeURIComponent(token)}&t=${Date.now()}`);
-        if (res.status === 401 || res.status === 403) {
-          showToast('🔒 انتهت الجلسة، أعد تسجيل الدخول');
-          lockAdminPanel();
-          return;
-        }
+        const res = await firebaseRequest(token => fetch(`${FIREBASE_DB_URL}/amiri_panel.json?auth=${encodeURIComponent(token)}&t=${Date.now()}`));
         const data = await res.json();
         if (data && typeof data === 'object') {
           panelState.subscribers = data.subscribers ? Object.values(data.subscribers) : [];
@@ -368,23 +447,29 @@
         renderAllUI();
         if (notify) showToast('✅ تمت المزامنة بنجاح');
       } catch (e) {
+        if (e instanceof SessionChanged) return;
+        if (e instanceof InvalidSession) {
+          showToast('🔒 انتهت الجلسة، أعد تسجيل الدخول');
+          lockAdminPanel();
+          return;
+        }
         dot.classList.add('demo');
         txt.textContent = 'تعذر الاتصال بالسحابة';
       }
     }
 
     async function saveCloudNode(nodeName, payload) {
-      const token = getToken();
-      if (!token) { lockAdminPanel(); return false; }
       try {
-        const res = await fetch(`${FIREBASE_DB_URL}/amiri_panel/${nodeName}.json?auth=${encodeURIComponent(token)}`, {
+        const body = JSON.stringify(payload);
+        const res = await firebaseRequest(token => fetch(`${FIREBASE_DB_URL}/amiri_panel/${nodeName}.json?auth=${encodeURIComponent(token)}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (res.status === 401 || res.status === 403) { lockAdminPanel(); return false; }
+          body
+        }));
         return res.ok;
-      } catch {
+      } catch (e) {
+        if (e instanceof SessionChanged) return false;
+        if (e instanceof InvalidSession) { lockAdminPanel(); return false; }
         showToast('⚠️ تعذر الحفظ في السحابة');
         return false;
       }
@@ -421,13 +506,13 @@
             </div>
             <div class="sub-badges">
               <span class="badge navy">📦 ${esc(s.quota || 'النسخة الكاملة')}</span>
-              ${s.deviceId ? `<span class="dev-pill" onclick="copyText('${esc(s.deviceId)}')">📱 ${esc(s.deviceId)} 📋</span>` : ''}
+              ${s.deviceId ? `<span class="dev-pill" onclick="copyText(${handlerArg(s.deviceId)})">📱 ${esc(s.deviceId)} 📋</span>` : ''}
             </div>
             <div class="sub-actions">
-              <button type="button" class="sub-act-btn ${s.status === 'suspended' ? 'go' : 'stop'}" onclick="toggleSubStatus('${s.id}')">${s.status === 'suspended' ? '✅ تفعيل' : '⛔ إيقاف'}</button>
-              <button type="button" class="sub-act-btn" onclick="openAddSubscriberModal('${s.id}')">✏️ تعديل</button>
-              <button type="button" class="sub-act-btn wa" onclick="waContact('${esc(s.phone)}','${esc(s.name)}')">💬 واتساب</button>
-              <button type="button" class="sub-act-btn stop" onclick="deleteSubscriber('${s.id}')">🗑️ حذف</button>
+              <button type="button" class="sub-act-btn ${s.status === 'suspended' ? 'go' : 'stop'}" onclick="toggleSubStatus(${handlerArg(s.id)})">${s.status === 'suspended' ? '✅ تفعيل' : '⛔ إيقاف'}</button>
+              <button type="button" class="sub-act-btn" onclick="openAddSubscriberModal(${handlerArg(s.id)})">✏️ تعديل</button>
+              <button type="button" class="sub-act-btn wa" onclick="waContact(${handlerArg(s.phone || '')},${handlerArg(s.name || '')})">💬 واتساب</button>
+              <button type="button" class="sub-act-btn stop" onclick="deleteSubscriber(${handlerArg(s.id)})">🗑️ حذف</button>
             </div>
           </div>`;
       }).join('');
@@ -507,8 +592,8 @@
             <span class="badge gold">بانتظار الموافقة</span>
           </div>
           <div style="display:flex;gap:8px;margin-top:10px;">
-            <button type="button" class="btn-gold" style="padding:9px;" onclick="approveRequest('${r.id}')">✅ قبول وتفعيل</button>
-            <button type="button" class="btn-danger-soft" style="margin-top:0;padding:9px;" onclick="rejectRequest('${r.id}')">✖ رفض</button>
+            <button type="button" class="btn-gold" style="padding:9px;" onclick="approveRequest(${handlerArg(r.id)})">✅ قبول وتفعيل</button>
+            <button type="button" class="btn-danger-soft" style="margin-top:0;padding:9px;" onclick="rejectRequest(${handlerArg(r.id)})">✖ رفض</button>
           </div>
         </div>`).join('');
     }
@@ -556,7 +641,7 @@
 
     function renderUpdateForm() {
       const u = panelState.update || {};
-      document.getElementById('upd-version').value = u.version || '1.3';
+      document.getElementById('upd-version').value = u.version || '1.2';
       document.getElementById('upd-url').value = u.url || '';
       document.getElementById('upd-notes').value = u.notes || '';
       document.getElementById('upd-force').checked = u.force !== false;
@@ -580,7 +665,7 @@
     function waContact(phone, name) {
       const clean = String(phone || '').replace(/[^0-9]/g, '');
       const msg = encodeURIComponent(`السلام عليكم أخي ${name}، معك إدارة تطبيق دفتر حسابات العامري Pro.`);
-      window.open(clean ? `https://wa.me/${clean}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank');
+      window.open(clean ? `https://wa.me/${clean}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank', 'noopener,noreferrer');
     }
   </script>
 </body>
