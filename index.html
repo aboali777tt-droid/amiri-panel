@@ -136,6 +136,18 @@
     #toast { position: fixed; top: -80px; left: 50%; transform: translateX(-50%); z-index: 99999; background: var(--navy); color: var(--gold-light); border: 1.5px solid var(--gold); padding: 10px 18px; border-radius: 12px; font-size: 13px; font-weight: 800; transition: top 0.3s ease; white-space: nowrap; }
     #toast.show { top: 16px; }
   </style>
+  <style>
+  button, a, [role="button"], [onclick], .btn, .nav-btn, .sub-act-btn, .ic-btn {
+    -webkit-tap-highlight-color: rgba(245, 158, 11, 0.25) !important;
+    transition: transform 0.1s ease, opacity 0.1s ease, filter 0.1s ease !important;
+    cursor: pointer;
+  }
+  button:active, a:active, [role="button"]:active, [onclick]:active, .btn:active, .nav-btn:active, .sub-act-btn:active, .ic-btn:active {
+    transform: scale(0.95) !important;
+    opacity: 0.82 !important;
+    filter: brightness(0.92) !important;
+  }
+</style>
 </head>
 <body>
   <div id="toast">تم الحفظ بنجاح</div>
