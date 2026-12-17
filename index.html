@@ -9,283 +9,150 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --navy-dark: #0b1222;
-      --navy: #0f172a;
-      --navy-mid: #1e3a8a;
-      --gold: #f59e0b;
-      --gold-light: #fbbf24;
-      --gold-dark: #d97706;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --green: #16a34a;
-      --red: #dc2626;
+      --navy-dark: #0b1222; --navy: #0f172a; --navy-mid: #1e3a8a;
+      --gold: #f59e0b; --gold-light: #fbbf24; --gold-dark: #d97706;
+      --bg: #f1f5f9; --card: #ffffff; --border: #e2e8f0;
+      --text: #0f172a; --muted: #64748b; --green: #16a34a; --red: #dc2626;
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 84px;
-      user-select: none;
-    }
+    body { margin: 0; font-family: 'Cairo', system-ui, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 84px; user-select: none; }
 
-    /* شاشة تسجيل دخول المدير */
     #login-screen {
       position: fixed; inset: 0; z-index: 9999;
       background: radial-gradient(circle at top, #1e3a8a 0%, #0b1222 70%);
       display: flex; align-items: center; justify-content: center; padding: 20px;
     }
     .login-card {
-      width: 100%; max-width: 370px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1.5px solid rgba(245, 158, 11, 0.55);
-      border-radius: 24px; padding: 28px 22px; text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); color: #fff;
+      width: 100%; max-width: 370px; background: rgba(15, 23, 42, 0.94);
+      border: 1.5px solid rgba(245, 158, 11, 0.55); border-radius: 24px;
+      padding: 26px 22px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.55); color: #fff;
     }
     .login-logo {
-      width: 72px; height: 72px; margin: 0 auto 12px;
-      border-radius: 20px; background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      display: flex; align-items: center; justify-content: center;
-      font-size: 34px; box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
+      width: 68px; height: 68px; margin: 0 auto 10px; border-radius: 20px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      display: flex; align-items: center; justify-content: center; font-size: 32px;
     }
     .login-card h1 { margin: 0; font-size: 20px; font-weight: 900; color: var(--gold-light); }
-    .login-card p { margin: 4px 0 18px; font-size: 12.5px; color: #94a3b8; }
+    .login-card p { margin: 4px 0 16px; font-size: 12.5px; color: #94a3b8; }
     .login-input {
-      width: 100%; padding: 13px 14px; border-radius: 13px;
-      border: 1.5px solid #334155; background: #060d1a; color: #fff;
-      font-size: 16px; font-family: inherit; font-weight: 800; text-align: center;
-      letter-spacing: 3px; outline: none; margin-bottom: 12px;
+      width: 100%; padding: 12px 14px; border-radius: 13px; border: 1.5px solid #334155;
+      background: #060d1a; color: #fff; font-size: 14.5px; font-family: inherit;
+      font-weight: 700; text-align: center; outline: none; margin-bottom: 10px; direction: ltr;
     }
     .login-input:focus { border-color: var(--gold); }
     .btn-gold {
       width: 100%; padding: 13px; border: none; border-radius: 13px;
       background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      color: #0f172a; font-family: inherit; font-size: 15px; font-weight: 900;
-      cursor: pointer; box-shadow: 0 6px 18px rgba(245, 158, 11, 0.3);
-      transition: transform 0.12s;
-    }
-    .btn-gold:active { transform: scale(0.97); }
-    .btn-navy {
-      width: 100%; padding: 12px; border: 1px solid rgba(245, 158, 11, 0.45);
-      border-radius: 13px; background: linear-gradient(135deg, var(--navy-mid), var(--navy));
-      color: #fff; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+      color: #0f172a; font-family: inherit; font-size: 15px; font-weight: 900; cursor: pointer;
     }
     .btn-danger-soft {
-      width: 100%; padding: 12px; border: 1.5px solid #fecaca;
-      border-radius: 13px; background: #fef2f2; color: var(--red);
-      font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; margin-top: 8px;
+      width: 100%; padding: 12px; border: 1.5px solid #fecaca; border-radius: 13px;
+      background: #fef2f2; color: var(--red); font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; margin-top: 8px;
     }
 
-    /* الترويسة العلوية */
     .topbar {
       position: sticky; top: 0; z-index: 100;
       background: linear-gradient(135deg, var(--navy-dark), var(--navy-mid));
-      border-bottom: 3px solid var(--gold);
-      color: #fff; padding: 12px 14px 10px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.2);
+      border-bottom: 3px solid var(--gold); color: #fff; padding: 12px 14px 10px;
     }
-    .topbar-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .brand-box { display: flex; align-items: center; gap: 10px; }
     .brand-ic {
       width: 40px; height: 40px; border-radius: 12px;
       background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      color: var(--navy); display: flex; align-items: center; justify-content: center;
-      font-size: 20px; font-weight: 900; flex-shrink: 0;
+      color: var(--navy); display: flex; align-items: center; justify-content: center; font-size: 20px;
     }
-    .brand-title { font-size: 16px; font-weight: 900; line-height: 1.2; color: #fff; }
+    .brand-title { font-size: 16px; font-weight: 900; }
     .brand-sub { font-size: 11px; color: var(--gold-light); font-weight: 700; display: flex; align-items: center; gap: 5px; }
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; }
     .status-dot.demo { background: #fbbf24; }
     .top-actions { display: flex; gap: 6px; }
     .ic-btn {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #fff; font-size: 16px; cursor: pointer;
+      width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2); color: #fff; font-size: 16px; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
     }
-    .ic-btn.logout { background: rgba(220, 38, 38, 0.22); border-color: rgba(248, 113, 113, 0.4); color: #fca5a5; }
+    .ic-btn.logout { background: rgba(220,38,38,0.22); border-color: rgba(248,113,113,0.4); color: #fca5a5; }
 
-    /* المحتوى */
     .container { max-width: 560px; margin: 0 auto; padding: 14px 12px; }
-    .tab-page { display: none; animation: fadeIn 0.18s ease; }
+    .tab-page { display: none; }
     .tab-page.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* بطاقات الإحصائيات */
-    .stats-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px;
-    }
-    .stat-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 10px 6px; text-align: center; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-    }
-    .stat-num { font-size: 19px; font-weight: 900; color: var(--navy-mid); line-height: 1.2; }
-    .stat-lbl { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 6px; text-align: center; }
+    .stat-num { font-size: 19px; font-weight: 900; color: var(--navy-mid); }
+    .stat-lbl { font-size: 10.5px; font-weight: 700; color: var(--muted); }
     .stat-card.active-s .stat-num { color: var(--green); }
     .stat-card.stop-s .stat-num { color: var(--red); }
     .stat-card.trial-s .stat-num { color: var(--gold-dark); }
 
-    /* شريط البحث */
     .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
-    .search-input {
-      flex: 1; padding: 10px 13px; border-radius: 13px;
-      border: 1.5px solid #cbd5e1; background: #fff; color: var(--text);
-      font-family: inherit; font-size: 13.5px; font-weight: 700; outline: none;
-    }
-    .search-input:focus { border-color: var(--navy-mid); }
-    .add-sub-btn {
-      padding: 0 14px; border: none; border-radius: 13px;
-      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      color: var(--navy); font-family: inherit; font-size: 13px; font-weight: 900;
-      cursor: pointer; white-space: nowrap;
-    }
+    .search-input { flex: 1; padding: 10px 13px; border-radius: 13px; border: 1.5px solid #cbd5e1; background: #fff; font-family: inherit; font-size: 13.5px; font-weight: 700; outline: none; }
+    .add-sub-btn { padding: 0 14px; border: none; border-radius: 13px; background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: var(--navy); font-family: inherit; font-size: 13px; font-weight: 900; cursor: pointer; }
 
-    /* البطاقات */
-    .panel-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 15px; margin-bottom: 12px; box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
-    }
-    .card-title {
-      font-size: 15.5px; font-weight: 900; color: var(--navy-mid);
-      margin: 0 0 12px; display: flex; align-items: center; gap: 7px;
-      padding-bottom: 8px; border-bottom: 1px solid #f1f5f9;
-    }
+    .panel-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 15px; margin-bottom: 12px; }
+    .card-title { font-size: 15.5px; font-weight: 900; color: var(--navy-mid); margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid #f1f5f9; }
 
-    /* بطاقة المشترك */
-    .sub-card {
-      background: #fff; border: 1px solid var(--border); border-right: 4px solid var(--green);
-      border-radius: 16px; padding: 13px; margin-bottom: 10px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-    }
+    .sub-card { background: #fff; border: 1px solid var(--border); border-right: 4px solid var(--green); border-radius: 16px; padding: 13px; margin-bottom: 10px; }
     .sub-card.suspended { border-right-color: var(--red); }
     .sub-card.trial { border-right-color: var(--gold); }
     .sub-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .sub-name { font-size: 15.5px; font-weight: 900; color: var(--navy); }
     .sub-meta { font-size: 12px; color: var(--muted); margin-top: 2px; direction: ltr; text-align: right; }
-    .badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
-    }
+    .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
     .badge.green { background: #dcfce7; color: #166534; }
     .badge.red { background: #fee2e2; color: #991b1b; }
     .badge.gold { background: #fef3c7; color: #92400e; }
     .badge.navy { background: #dbeafe; color: #1e3a8a; }
     .sub-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0; }
-    .dev-pill {
-      font-family: monospace; font-size: 11.5px; background: #f8fafc;
-      border: 1px dashed #cbd5e1; padding: 4px 8px; border-radius: 8px;
-      color: #334155; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
-    }
-    .sub-actions {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-      margin-top: 10px; padding-top: 9px; border-top: 1px solid #f1f5f9;
-    }
-    .sub-act-btn {
-      padding: 7px 4px; border-radius: 9px; border: 1px solid #e2e8f0;
-      background: #f8fafc; color: var(--navy); font-family: inherit;
-      font-size: 11.5px; font-weight: 800; cursor: pointer;
-    }
+    .dev-pill { font-family: monospace; font-size: 11.5px; background: #f8fafc; border: 1px dashed #cbd5e1; padding: 4px 8px; border-radius: 8px; color: #334155; cursor: pointer; }
+    .sub-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; padding-top: 9px; border-top: 1px solid #f1f5f9; }
+    .sub-act-btn { padding: 7px 4px; border-radius: 9px; border: 1px solid #e2e8f0; background: #f8fafc; color: var(--navy); font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; }
     .sub-act-btn.wa { background: #dcfce7; color: #15803d; border-color: #86efac; }
     .sub-act-btn.stop { background: #fef2f2; color: var(--red); border-color: #fecaca; }
     .sub-act-btn.go { background: #dbeafe; color: var(--navy-mid); border-color: #93c5fd; }
 
-    /* حقول النماذج */
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 12.5px; font-weight: 800; color: var(--navy-mid); margin-bottom: 5px; }
-    .field input, .field textarea, .field select {
-      width: 100%; padding: 11px 12px; border: 1.5px solid #cbd5e1; border-radius: 12px;
-      background: #f8fafc; color: var(--text); font-family: inherit; font-size: 13.5px;
-      font-weight: 700; outline: none; user-select: text;
-    }
-    .field input:focus, .field textarea:focus { border-color: var(--gold); background: #fff; }
+    .field input, .field textarea, .field select { width: 100%; padding: 11px 12px; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #f8fafc; color: var(--text); font-family: inherit; font-size: 13.5px; font-weight: 700; outline: none; user-select: text; }
     .field textarea { min-height: 92px; resize: vertical; }
-
-    .toggle-row {
-      display: flex; align-items: center; justify-content: space-between;
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 12px; margin-bottom: 12px; font-size: 13px; font-weight: 800;
-    }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; font-weight: 800; }
     .toggle-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--gold-dark); }
 
-    /* معاينة الإشعار */
-    .notif-preview {
-      background: linear-gradient(135deg, var(--navy), var(--navy-mid));
-      border: 1.5px solid var(--gold); border-radius: 14px; padding: 12px;
-      color: #fff; margin-bottom: 12px;
-    }
+    .notif-preview { background: linear-gradient(135deg, var(--navy), var(--navy-mid)); border: 1.5px solid var(--gold); border-radius: 14px; padding: 12px; color: #fff; margin-bottom: 12px; }
     .notif-preview .np-t { color: var(--gold-light); font-weight: 900; font-size: 14px; }
     .notif-preview .np-b { color: #e2e8f0; font-size: 12.5px; margin-top: 3px; white-space: pre-wrap; }
 
-    /* شريط التنقل السفلي */
-    .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 200;
-      background: var(--navy); border-top: 2px solid var(--gold);
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 6px 4px 8px; box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.25);
-    }
-    .nav-btn {
-      background: none; border: none; color: #94a3b8; font-family: inherit;
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
-      font-size: 11px; font-weight: 800; cursor: pointer; padding: 4px 2px; position: relative;
-    }
-    .nav-btn .nic { font-size: 19px; line-height: 1.1; }
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 200; background: var(--navy); border-top: 2px solid var(--gold); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px 8px; }
+    .nav-btn { background: none; border: none; color: #94a3b8; font-family: inherit; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 800; cursor: pointer; padding: 4px 2px; position: relative; }
+    .nav-btn .nic { font-size: 19px; }
     .nav-btn.active { color: var(--gold-light); }
-    .nav-btn.active::after {
-      content: ''; position: absolute; top: -6px; width: 32px; height: 3px;
-      background: var(--gold); border-radius: 99px;
-    }
-    .nav-badge {
-      position: absolute; top: 0; left: 22%; background: var(--red); color: #fff;
-      font-size: 10px; font-weight: 900; padding: 1px 5px; border-radius: 99px;
-    }
+    .nav-badge { position: absolute; top: 0; left: 22%; background: var(--red); color: #fff; font-size: 10px; font-weight: 900; padding: 1px 5px; border-radius: 99px; }
 
-    /* نافذة منبثقة */
-    .modal-bg {
-      position: fixed; inset: 0; z-index: 5000; background: rgba(15, 23, 42, 0.68);
-      backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 16px;
-    }
+    .modal-bg { position: fixed; inset: 0; z-index: 5000; background: rgba(15,23,42,0.68); display: none; align-items: center; justify-content: center; padding: 16px; }
     .modal-bg.open { display: flex; }
-    .modal-box {
-      width: 100%; max-width: 400px; max-height: 88dvh; overflow-y: auto;
-      background: #fff; border-radius: 20px; border-top: 4px solid var(--gold);
-      padding: 18px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-    }
+    .modal-box { width: 100%; max-width: 400px; max-height: 88dvh; overflow-y: auto; background: #fff; border-radius: 20px; border-top: 4px solid var(--gold); padding: 18px; }
 
-    /* إشعار علوي سريع */
-    #toast {
-      position: fixed; top: -80px; left: 50%; transform: translateX(-50%);
-      z-index: 99999; background: var(--navy); color: var(--gold-light);
-      border: 1.5px solid var(--gold); padding: 10px 18px; border-radius: 12px;
-      font-size: 13px; font-weight: 800; transition: top 0.3s ease; white-space: nowrap;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-    }
+    #toast { position: fixed; top: -80px; left: 50%; transform: translateX(-50%); z-index: 99999; background: var(--navy); color: var(--gold-light); border: 1.5px solid var(--gold); padding: 10px 18px; border-radius: 12px; font-size: 13px; font-weight: 800; transition: top 0.3s ease; white-space: nowrap; }
     #toast.show { top: 16px; }
   </style>
 </head>
 <body>
-
   <div id="toast">تم الحفظ بنجاح</div>
 
-  <!-- شاشة قفل المدير -->
+  <!-- شاشة تسجيل دخول المدير الآمنة (Firebase Auth) -->
   <div id="login-screen">
     <div class="login-card">
-      <div class="login-logo">👑</div>
+      <div class="login-logo">🛡️</div>
       <h1>إدارة العامري Pro</h1>
-      <p>لوحة التحكم السحابية للمشتركين والتحديثات</p>
-      <input type="password" id="admin-pass-input" class="login-input" placeholder="أدخل رمز الدخول" inputmode="numeric" />
-      <button type="button" class="btn-gold" onclick="doAdminLogin()">🔓 دخول للوحة التحكم</button>
+      <p>تسجيل دخول المدير الآمن (محمي بـ Firebase)</p>
+      <input type="email" id="admin-email-input" class="login-input" placeholder="البريد الإلكتروني للمدير" />
+      <input type="password" id="admin-pass-input" class="login-input" placeholder="كلمة المرور" />
+      <button type="button" id="login-btn" class="btn-gold" onclick="doAdminLogin()">🔐 دخول آمن للوحة</button>
       <div id="login-err" style="color:#f87171;font-size:12.5px;font-weight:800;margin-top:10px;min-height:18px;"></div>
     </div>
   </div>
 
-  <!-- الترويسة العلوية -->
   <header class="topbar">
     <div class="topbar-row">
       <div class="brand-box">
@@ -299,15 +166,13 @@
         </div>
       </div>
       <div class="top-actions">
-        <button type="button" class="ic-btn" title="إعدادات السحابة" onclick="openCloudConfigModal()">⚙️</button>
         <button type="button" class="ic-btn" title="تحديث البيانات" onclick="loadAllCloudData(true)">🔄</button>
-        <button type="button" class="ic-btn logout" title="قفل اللوحة" onclick="lockAdminPanel()">⏻</button>
+        <button type="button" class="ic-btn logout" title="تسجيل الخروج" onclick="lockAdminPanel()">⏻</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- 1. تبويب المشتركين والحصص -->
     <section id="tab-subscribers" class="tab-page active">
       <div class="stats-grid">
         <div class="stat-card"><div class="stat-num" id="st-total">0</div><div class="stat-lbl">الإجمالي</div></div>
@@ -315,73 +180,47 @@
         <div class="stat-card trial-s"><div class="stat-num" id="st-trial">0</div><div class="stat-lbl">تجريبي</div></div>
         <div class="stat-card stop-s"><div class="stat-num" id="st-stopped">0</div><div class="stat-lbl">موقوف</div></div>
       </div>
-
       <div class="search-row">
-        <input type="text" id="sub-search" class="search-input" placeholder="🔍 ابحث بالاسم أو الهاتف أو البريد أو المعرّف..." oninput="renderSubscribers()" />
+        <input type="text" id="sub-search" class="search-input" placeholder="🔍 ابحث بالاسم أو الهاتف أو المعرّف..." oninput="renderSubscribers()" />
         <button type="button" class="add-sub-btn" onclick="openAddSubscriberModal()">+ مشترك</button>
       </div>
-
       <div id="subscribers-list"></div>
     </section>
 
-    <!-- 2. تبويب تصاريح الأجهزة -->
     <section id="tab-requests" class="tab-page">
       <div class="panel-card">
         <div class="card-title">📱 طلبات تصاريح الأجهزة الجديدة</div>
-        <button type="button" class="btn-gold" onclick="loadAllCloudData(true)">🔄 تحديث وفحص طلبات الأجهزة (منع التكرار تلقائياً)</button>
+        <button type="button" class="btn-gold" onclick="loadAllCloudData(true)">🔄 تحديث وفحص طلبات الأجهزة</button>
       </div>
       <div id="requests-list"></div>
     </section>
 
-    <!-- 3. تبويب الإشعارات العامة -->
     <section id="tab-notifications" class="tab-page">
       <div class="panel-card">
         <div class="card-title">📣 إرسال إشعار عام لجميع المستخدمين</div>
-        <div class="field">
-          <label>عنوان الإشعار</label>
-          <input type="text" id="notif-title" placeholder="مثال: تحديث جديد قادم بقوة 🔥" oninput="updateNotifPreview()" />
-        </div>
-        <div class="field">
-          <label>نص الرسالة</label>
-          <textarea id="notif-body" placeholder="اكتب رسالتك للمستخدمين هنا..." oninput="updateNotifPreview()"></textarea>
-        </div>
-        <div class="field">
-          <label>رابط اختياري عند الضغط (واتساب / صفحة)</label>
-          <input type="url" id="notif-link" dir="ltr" placeholder="https://..." />
-        </div>
-
+        <div class="field"><label>عنوان الإشعار</label><input type="text" id="notif-title" placeholder="مثال: تحديث جديد قادم 🔥" oninput="updateNotifPreview()" /></div>
+        <div class="field"><label>نص الرسالة</label><textarea id="notif-body" placeholder="اكتب رسالتك للمستخدمين هنا..." oninput="updateNotifPreview()"></textarea></div>
+        <div class="field"><label>رابط اختياري عند الضغط</label><input type="url" id="notif-link" dir="ltr" placeholder="https://..." /></div>
         <div class="notif-preview">
           <div class="np-t" id="np-title">معاينة عنوان الإشعار</div>
-          <div class="np-b" id="np-body">سيظهر نص الإشعار للعملاء بهذا الشكل الأنيق عند فتح التطبيق.</div>
+          <div class="np-b" id="np-body">سيظهر نص الإشعار للعملاء بهذا الشكل عند فتح التطبيق.</div>
         </div>
-
         <button type="button" class="btn-gold" onclick="publishNotification()">🚀 إرسال وتفعيل الإشعار الآن</button>
         <button type="button" class="btn-danger-soft" onclick="stopNotification()">⛔ إيقاف الإشعار الحالي</button>
         <div id="notif-current-status" style="text-align:center;font-size:12px;color:var(--muted);font-weight:800;margin-top:10px;"></div>
       </div>
     </section>
 
-    <!-- 4. تبويب مركز التحديثات -->
     <section id="tab-updates" class="tab-page">
       <div class="panel-card">
-        <div class="card-title">☁️ مركز تحديث التطبيق (APK / MediaFire / المتجر)</div>
-        <div class="field">
-          <label>رقم الإصدار الجديد</label>
-          <input type="text" id="upd-version" dir="ltr" placeholder="1.2" />
-        </div>
-        <div class="field">
-          <label>رابط التحميل المباشر (MediaFire أو APK أو Google Play)</label>
-          <input type="url" id="upd-url" dir="ltr" placeholder="https://www.mediafire.com/file/..." />
-        </div>
-        <div class="field">
-          <label>ما الجديد في هذا الإصدار؟</label>
-          <textarea id="upd-notes" placeholder="• كشف حساب PDF رسمي فاخر&#10;• ميزات الـ 3 نقاط الاحترافية&#10;• تحسين السرعة والثبات"></textarea>
-        </div>
+        <div class="card-title">☁️ مركز تحديث التطبيق (APK / MediaFire)</div>
+        <div class="field"><label>رقم الإصدار الجديد</label><input type="text" id="upd-version" dir="ltr" placeholder="1.3" /></div>
+        <div class="field"><label>رابط التحميل المباشر (MediaFire أو APK)</label><input type="url" id="upd-url" dir="ltr" placeholder="https://www.mediafire.com/file/..." /></div>
+        <div class="field"><label>ما الجديد في هذا الإصدار؟</label><textarea id="upd-notes" placeholder="• تحسينات ومزايا جديدة"></textarea></div>
         <div class="toggle-row">
-          <span>🔒 فرض التحديث الإجباري (يمنع استخدام النسخة القديمة)</span>
+          <span>🔒 فرض التحديث الإجباري</span>
           <input type="checkbox" id="upd-force" checked />
         </div>
-
         <button type="button" class="btn-gold" onclick="publishUpdate()">📡 نشر التحديث لجميع المستخدمين</button>
         <button type="button" class="btn-danger-soft" onclick="stopUpdate()">⛔ إيقاف التحديث الحالي</button>
         <div id="upd-current-status" style="text-align:center;font-size:12px;color:var(--muted);font-weight:800;margin-top:10px;"></div>
@@ -389,32 +228,21 @@
     </section>
   </main>
 
-  <!-- شريط التنقل السفلي -->
   <nav class="bottom-nav">
-    <button type="button" class="nav-btn active" data-tab="subscribers" onclick="switchTab('subscribers', this)">
-      <span class="nic">👥</span><span>المشتركين</span>
-    </button>
-    <button type="button" class="nav-btn" data-tab="requests" onclick="switchTab('requests', this)">
-      <span class="nic">📱</span><span>التصاريح</span>
-      <span class="nav-badge" id="req-badge" style="display:none;">0</span>
-    </button>
-    <button type="button" class="nav-btn" data-tab="notifications" onclick="switchTab('notifications', this)">
-      <span class="nic">🔔</span><span>الإشعارات</span>
-    </button>
-    <button type="button" class="nav-btn" data-tab="updates" onclick="switchTab('updates', this)">
-      <span class="nic">🚀</span><span>التحديثات</span>
-    </button>
+    <button type="button" class="nav-btn active" data-tab="subscribers" onclick="switchTab('subscribers', this)"><span class="nic">👥</span><span>المشتركين</span></button>
+    <button type="button" class="nav-btn" data-tab="requests" onclick="switchTab('requests', this)"><span class="nic">📱</span><span>التصاريح</span><span class="nav-badge" id="req-badge" style="display:none;">0</span></button>
+    <button type="button" class="nav-btn" data-tab="notifications" onclick="switchTab('notifications', this)"><span class="nic">🔔</span><span>الإشعارات</span></button>
+    <button type="button" class="nav-btn" data-tab="updates" onclick="switchTab('updates', this)"><span class="nic">🚀</span><span>التحديثات</span></button>
   </nav>
 
-  <!-- نافذة إضافة / تعديل مشترك -->
   <div id="sub-modal" class="modal-bg" onclick="closeSubModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="card-title" id="sub-modal-title">➕ إضافة مشترك جديد</div>
       <input type="hidden" id="edit-sub-id" />
-      <div class="field"><label>اسم العميل / المحل</label><input type="text" id="m-sub-name" placeholder="مثال: بهاء الدين العامري" /></div>
-      <div class="field"><label>رقم الهاتف (واتساب)</label><input type="tel" id="m-sub-phone" dir="ltr" placeholder="9677xxxxxxxx" /></div>
-      <div class="field"><label>البريد الإلكتروني</label><input type="email" id="m-sub-email" dir="ltr" placeholder="name@gmail.com" /></div>
-      <div class="field"><label>معرّف الجهاز (Device ID)</label><input type="text" id="m-sub-devid" dir="ltr" placeholder="AMIRI-XXXX-XXXX" /></div>
+      <div class="field"><label>اسم العميل / المحل</label><input type="text" id="m-sub-name" /></div>
+      <div class="field"><label>رقم الهاتف (واتساب)</label><input type="tel" id="m-sub-phone" dir="ltr" /></div>
+      <div class="field"><label>البريد الإلكتروني</label><input type="email" id="m-sub-email" dir="ltr" /></div>
+      <div class="field"><label>معرّف الجهاز (Device ID)</label><input type="text" id="m-sub-devid" dir="ltr" /></div>
       <div class="field">
         <label>حالة الاشتراك</label>
         <select id="m-sub-status">
@@ -429,82 +257,72 @@
     </div>
   </div>
 
-  <!-- نافذة إعداد رابط السحابة (Firebase) -->
-  <div id="cloud-modal" class="modal-bg" onclick="closeCloudConfigModal()">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="card-title">⚙️ إعداد الاتصال السحابي (Firebase)</div>
-      <p style="font-size:12px;color:var(--muted);margin-top:0;line-height:1.6;">
-        ضع رابط قاعدة بيانات <b>Firebase Realtime Database</b> المجانية هنا للربط الحي مع تطبيق «دفتر حسابات العامري Pro».
-      </p>
-      <div class="field">
-        <label>رابط قاعدة البيانات (Database URL)</label>
-        <input type="url" id="cfg-db-url" dir="ltr" placeholder="https://bhaa-a38ee-default-rtdb.firebaseio.com" />
-      </div>
-      <div class="field">
-        <label>رمز قفل لوحة التحكم (PIN)</label>
-        <input type="text" id="cfg-admin-pin" dir="ltr" placeholder="2026" />
-      </div>
-      <button type="button" class="btn-gold" onclick="saveCloudConfig()">💾 حفظ وتطبيق الاتصال</button>
-      <button type="button" class="btn-danger-soft" onclick="closeCloudConfigModal()">إغلاق</button>
-    </div>
-  </div>
-
   <script>
-    // =========================================================================
-    // الإعدادات الأساسية — مربوطة تلقائياً بقاعدة بيانات Firebase الخاصة بك
-    // =========================================================================
-    const DEFAULT_FIREBASE_URL = 'https://bhaa-a38ee-default-rtdb.firebaseio.com';
-    const DEFAULT_ADMIN_PIN = '2026';
-    const LOCAL_STORE_KEY = 'amiri_admin_panel_local_v1';
+    const FIREBASE_DB_URL = 'https://bhaa-a38ee-default-rtdb.firebaseio.com';
+    const FIREBASE_API_KEY = 'AIzaSyC64c_p4ZlXZ8LoYxIq_B6EWvJkasLDc4o';
 
     let panelState = {
-      subscribers: [],
-      requests: [],
+      subscribers: [], requests: [],
       notification: { active: false, title: '', body: '', link: '', updatedAt: '' },
       update: { active: false, version: '1.2', url: '', notes: '', force: true, updatedAt: '' }
     };
 
-    const getDbUrl = () => (localStorage.getItem('amiri_cfg_db_url') || DEFAULT_FIREBASE_URL).replace(/\/+$/, '');
-    const getAdminPin = () => (localStorage.getItem('amiri_cfg_admin_pin') || DEFAULT_ADMIN_PIN).trim();
+    const getToken = () => sessionStorage.getItem('amiri_fb_id_token') || '';
+    const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
     function showToast(msg) {
       const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
+      t.textContent = msg; t.classList.add('show');
       clearTimeout(window._tTimer);
       window._tTimer = setTimeout(() => t.classList.remove('show'), 2800);
     }
 
-    function esc(s) {
-      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
+    // تسجيل الدخول الحقيقي عبر Firebase Auth
+    async function doAdminLogin() {
+      const email = document.getElementById('admin-email-input').value.trim();
+      const password = document.getElementById('admin-pass-input').value;
+      const errEl = document.getElementById('login-err');
+      const btn = document.getElementById('login-btn');
+      if (!email || !password) { errEl.textContent = '⚠️ أدخل البريد وكلمة المرور'; return; }
 
-    // قفل ودخول المدير
-    function doAdminLogin() {
-      const val = document.getElementById('admin-pass-input').value.trim();
-      if (val === getAdminPin()) {
-        sessionStorage.setItem('amiri_admin_unlocked', '1');
+      btn.disabled = true; btn.textContent = 'جاري التحقق...'; errEl.textContent = '';
+      try {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_API_KEY}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, returnSecureToken: true })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.idToken) {
+          errEl.textContent = '❌ البريد أو كلمة المرور غير صحيحة';
+          btn.disabled = false; btn.textContent = '🔐 دخول آمن للوحة';
+          return;
+        }
+        sessionStorage.setItem('amiri_fb_id_token', data.idToken);
+        localStorage.setItem('amiri_last_admin_email', email);
         document.getElementById('login-screen').style.display = 'none';
-        document.getElementById('login-err').textContent = '';
         loadAllCloudData(false);
-      } else {
-        document.getElementById('login-err').textContent = '❌ رمز الدخول غير صحيح';
+      } catch (e) {
+        errEl.textContent = '⚠️ خطأ في الاتصال بالإنترنت';
       }
+      btn.disabled = false; btn.textContent = '🔐 دخول آمن للوحة';
     }
-    document.getElementById('admin-pass-input').addEventListener('keydown', e => { if (e.key === 'Enter') doAdminLogin(); });
 
     function lockAdminPanel() {
-      sessionStorage.removeItem('amiri_admin_unlocked');
+      sessionStorage.removeItem('amiri_fb_id_token');
       document.getElementById('admin-pass-input').value = '';
       document.getElementById('login-screen').style.display = 'flex';
     }
 
-    if (sessionStorage.getItem('amiri_admin_unlocked') === '1') {
-      document.getElementById('login-screen').style.display = 'none';
-      window.addEventListener('DOMContentLoaded', () => loadAllCloudData(false));
-    }
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedEmail = localStorage.getItem('amiri_last_admin_email');
+      if (savedEmail) document.getElementById('admin-email-input').value = savedEmail;
+      if (getToken()) {
+        document.getElementById('login-screen').style.display = 'none';
+        loadAllCloudData(false);
+      }
+    });
 
-    // التنقل بين التبويبات
     function switchTab(tabId, btn) {
       document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -512,23 +330,20 @@
       if (btn) btn.classList.add('active');
     }
 
-    // المزامنة مع السحابة
     async function loadAllCloudData(notify = false) {
-      const url = getDbUrl();
+      const token = getToken();
+      if (!token) { lockAdminPanel(); return; }
       const dot = document.getElementById('cloud-dot');
       const txt = document.getElementById('cloud-status-txt');
-
-      if (!url) {
-        dot.classList.add('demo');
-        txt.textContent = 'وضع المعاينة (اضغط ⚙️ لربط السحابة)';
-        renderAllUI();
-        return;
-      }
-
       txt.textContent = 'جاري المزامنة...';
+
       try {
-        const res = await fetch(`${url}/amiri_panel.json?t=${Date.now()}`);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const res = await fetch(`${FIREBASE_DB_URL}/amiri_panel.json?auth=${encodeURIComponent(token)}&t=${Date.now()}`);
+        if (res.status === 401 || res.status === 403) {
+          showToast('🔒 انتهت الجلسة، أعد تسجيل الدخول');
+          lockAdminPanel();
+          return;
+        }
         const data = await res.json();
         if (data && typeof data === 'object') {
           panelState.subscribers = data.subscribers ? Object.values(data.subscribers) : [];
@@ -537,26 +352,25 @@
           panelState.update = data.update || panelState.update;
         }
         dot.classList.remove('demo');
-        txt.textContent = 'متصل بالسحابة (مباشر)';
+        txt.textContent = 'متصل ومحصّن (مباشر)';
         renderAllUI();
-        if (notify) showToast('✅ تمت المزامنة مع السحابة بنجاح');
-      } catch (err) {
+        if (notify) showToast('✅ تمت المزامنة بنجاح');
+      } catch (e) {
         dot.classList.add('demo');
         txt.textContent = 'تعذر الاتصال بالسحابة';
-        if (notify) showToast('⚠️ تأكد من رابط Firebase والإنترنت');
       }
     }
 
     async function saveCloudNode(nodeName, payload) {
-      localStorage.setItem(LOCAL_STORE_KEY, JSON.stringify(panelState));
-      const url = getDbUrl();
-      if (!url) return true;
+      const token = getToken();
+      if (!token) { lockAdminPanel(); return false; }
       try {
-        const res = await fetch(`${url}/amiri_panel/${nodeName}.json`, {
+        const res = await fetch(`${FIREBASE_DB_URL}/amiri_panel/${nodeName}.json?auth=${encodeURIComponent(token)}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
+        if (res.status === 401 || res.status === 403) { lockAdminPanel(); return false; }
         return res.ok;
       } catch {
         showToast('⚠️ تعذر الحفظ في السحابة');
@@ -570,53 +384,27 @@
       return m;
     }
 
-    function renderAllUI() {
-      renderSubscribers();
-      renderRequests();
-      renderNotifForm();
-      renderUpdateForm();
-    }
+    function renderAllUI() { renderSubscribers(); renderRequests(); renderNotifForm(); renderUpdateForm(); }
 
-    // 1. عرض المشتركين
     function renderSubscribers() {
       const q = (document.getElementById('sub-search').value || '').trim().toLowerCase();
       const list = panelState.subscribers || [];
-
       document.getElementById('st-total').textContent = list.length;
       document.getElementById('st-active').textContent = list.filter(s => s.status === 'active').length;
       document.getElementById('st-trial').textContent = list.filter(s => s.status === 'trial').length;
       document.getElementById('st-stopped').textContent = list.filter(s => s.status === 'suspended').length;
 
-      const filtered = list.filter(s =>
-        !q ||
-        (s.name || '').toLowerCase().includes(q) ||
-        (s.phone || '').includes(q) ||
-        (s.email || '').toLowerCase().includes(q) ||
-        (s.deviceId || '').toLowerCase().includes(q)
-      );
-
+      const filtered = list.filter(s => !q || (s.name||'').toLowerCase().includes(q) || (s.phone||'').includes(q) || (s.deviceId||'').toLowerCase().includes(q));
       const box = document.getElementById('subscribers-list');
-      if (!filtered.length) {
-        box.innerHTML = '<div class="panel-card" style="text-align:center;color:var(--muted);font-weight:700;">لا يوجد مشتركين مطابقين حالياً</div>';
-        return;
-      }
+      if (!filtered.length) { box.innerHTML = '<div class="panel-card" style="text-align:center;color:var(--muted);font-weight:700;">لا يوجد مشتركين حالياً</div>'; return; }
 
       box.innerHTML = filtered.map(s => {
         const stClass = s.status === 'suspended' ? 'suspended' : (s.status === 'trial' ? 'trial' : '');
-        const stBadge = s.status === 'active'
-          ? '<span class="badge green">✔ نشط</span>'
-          : s.status === 'trial'
-            ? '<span class="badge gold">⏳ تجريبي</span>'
-            : '<span class="badge red">⛔ موقوف</span>';
-
+        const stBadge = s.status === 'active' ? '<span class="badge green">✔ نشط</span>' : s.status === 'trial' ? '<span class="badge gold">⏳ تجريبي</span>' : '<span class="badge red">⛔ موقوف</span>';
         return `
           <div class="sub-card ${stClass}">
             <div class="sub-head">
-              <div>
-                <div class="sub-name">${esc(s.name)}</div>
-                ${s.phone ? `<div class="sub-meta">📞 ${esc(s.phone)}</div>` : ''}
-                ${s.email ? `<div class="sub-meta">✉️ ${esc(s.email)}</div>` : ''}
-              </div>
+              <div><div class="sub-name">${esc(s.name)}</div>${s.phone ? `<div class="sub-meta">📞 ${esc(s.phone)}</div>` : ''}</div>
               ${stBadge}
             </div>
             <div class="sub-badges">
@@ -624,15 +412,12 @@
               ${s.deviceId ? `<span class="dev-pill" onclick="copyText('${esc(s.deviceId)}')">📱 ${esc(s.deviceId)} 📋</span>` : ''}
             </div>
             <div class="sub-actions">
-              <button type="button" class="sub-act-btn ${s.status === 'suspended' ? 'go' : 'stop'}" onclick="toggleSubStatus('${s.id}')">
-                ${s.status === 'suspended' ? '✅ تفعيل' : '⛔ إيقاف'}
-              </button>
+              <button type="button" class="sub-act-btn ${s.status === 'suspended' ? 'go' : 'stop'}" onclick="toggleSubStatus('${s.id}')">${s.status === 'suspended' ? '✅ تفعيل' : '⛔ إيقاف'}</button>
               <button type="button" class="sub-act-btn" onclick="openAddSubscriberModal('${s.id}')">✏️ تعديل</button>
               <button type="button" class="sub-act-btn wa" onclick="waContact('${esc(s.phone)}','${esc(s.name)}')">💬 واتساب</button>
               <button type="button" class="sub-act-btn stop" onclick="deleteSubscriber('${s.id}')">🗑️ حذف</button>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
 
@@ -641,7 +426,7 @@
       if (editId) {
         const s = panelState.subscribers.find(x => x.id === editId);
         if (!s) return;
-        document.getElementById('sub-modal-title').textContent = '✏️ تعديل بيانات المشترك';
+        document.getElementById('sub-modal-title').textContent = '✏️ تعديل مشترك';
         document.getElementById('m-sub-name').value = s.name || '';
         document.getElementById('m-sub-phone').value = s.phone || '';
         document.getElementById('m-sub-email').value = s.email || '';
@@ -650,10 +435,7 @@
         document.getElementById('m-sub-quota').value = s.quota || 'عملاء وعمليات غير محدودة';
       } else {
         document.getElementById('sub-modal-title').textContent = '➕ إضافة مشترك جديد';
-        document.getElementById('m-sub-name').value = '';
-        document.getElementById('m-sub-phone').value = '';
-        document.getElementById('m-sub-email').value = '';
-        document.getElementById('m-sub-devid').value = '';
+        ['m-sub-name','m-sub-phone','m-sub-email','m-sub-devid'].forEach(id => document.getElementById(id).value = '');
         document.getElementById('m-sub-status').value = 'active';
         document.getElementById('m-sub-quota').value = 'عملاء وعمليات غير محدودة';
       }
@@ -669,203 +451,120 @@
       const deviceId = document.getElementById('m-sub-devid').value.trim().toUpperCase();
       const status = document.getElementById('m-sub-status').value;
       const quota = document.getElementById('m-sub-quota').value.trim();
-
-      if (!name) return showToast('⚠️ أدخل اسم المشترك أولاً');
+      if (!name) return showToast('⚠️ أدخل اسم المشترك');
 
       if (editId) {
         const s = panelState.subscribers.find(x => x.id === editId);
         if (s) Object.assign(s, { name, phone, email, deviceId, status, quota });
       } else {
-        if (deviceId && panelState.subscribers.some(x => x.deviceId === deviceId)) {
-          return showToast('⚠️ معرّف الجهاز مسجل مسبقاً');
-        }
-        panelState.subscribers.unshift({
-          id: 'SUB_' + Date.now(),
-          name, phone, email, deviceId, status, quota,
-          createdAt: new Date().toISOString().slice(0, 10)
-        });
+        panelState.subscribers.unshift({ id: 'SUB_' + Date.now(), name, phone, email, deviceId, status, quota, createdAt: new Date().toISOString().slice(0,10) });
       }
-
-      await saveCloudNode('subscribers', arrayToMap(panelState.subscribers));
-      renderSubscribers();
-      closeSubModal();
-      showToast('✅ تم حفظ بيانات المشترك');
+      if (await saveCloudNode('subscribers', arrayToMap(panelState.subscribers))) {
+        renderSubscribers(); closeSubModal(); showToast('✅ تم الحفظ بأمان');
+      }
     }
 
     async function toggleSubStatus(id) {
       const s = panelState.subscribers.find(x => x.id === id);
       if (!s) return;
       s.status = s.status === 'suspended' ? 'active' : 'suspended';
-      await saveCloudNode('subscribers', arrayToMap(panelState.subscribers));
-      renderSubscribers();
-      showToast(s.status === 'active' ? '✅ تم تفعيل الحساب' : '⛔ تم إيقاف الحساب');
+      if (await saveCloudNode('subscribers', arrayToMap(panelState.subscribers))) {
+        renderSubscribers(); showToast(s.status === 'active' ? '✅ تم التفعيل' : '⛔ تم الإيقاف');
+      }
     }
 
     async function deleteSubscriber(id) {
-      if (!confirm('هل تريد حذف هذا المشترك من اللوحة؟')) return;
+      if (!confirm('حذف المشترك؟')) return;
       panelState.subscribers = panelState.subscribers.filter(x => x.id !== id);
-      await saveCloudNode('subscribers', arrayToMap(panelState.subscribers));
-      renderSubscribers();
-      showToast('🗑️ تم حذف المشترك');
+      if (await saveCloudNode('subscribers', arrayToMap(panelState.subscribers))) {
+        renderSubscribers(); showToast('🗑️ تم الحذف');
+      }
     }
 
-    // 2. تصاريح الأجهزة
     function renderRequests() {
       const reqs = panelState.requests || [];
       const badge = document.getElementById('req-badge');
       badge.style.display = reqs.length ? 'inline-block' : 'none';
       badge.textContent = reqs.length;
-
       const box = document.getElementById('requests-list');
-      if (!reqs.length) {
-        box.innerHTML = '<div class="panel-card" style="text-align:center;color:var(--muted);font-weight:700;padding:28px;">لا توجد طلبات أجهزة معلقة حالياً ✨</div>';
-        return;
-      }
-
+      if (!reqs.length) { box.innerHTML = '<div class="panel-card" style="text-align:center;color:var(--muted);font-weight:700;padding:28px;">لا توجد طلبات أجهزة معلقة ✨</div>'; return; }
       box.innerHTML = reqs.map(r => `
         <div class="sub-card trial">
           <div class="sub-head">
-            <div>
-              <div class="sub-name">${esc(r.name || 'مستخدم جديد')}</div>
-              <div class="sub-meta">📱 ${esc(r.deviceId)}</div>
-              ${r.phone ? `<div class="sub-meta">📞 ${esc(r.phone)}</div>` : ''}
-            </div>
+            <div><div class="sub-name">${esc(r.name || 'مستخدم جديد')}</div><div class="sub-meta">📱 ${esc(r.deviceId)}</div></div>
             <span class="badge gold">بانتظار الموافقة</span>
           </div>
           <div style="display:flex;gap:8px;margin-top:10px;">
             <button type="button" class="btn-gold" style="padding:9px;" onclick="approveRequest('${r.id}')">✅ قبول وتفعيل</button>
             <button type="button" class="btn-danger-soft" style="margin-top:0;padding:9px;" onclick="rejectRequest('${r.id}')">✖ رفض</button>
           </div>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
 
     async function approveRequest(reqId) {
       const idx = panelState.requests.findIndex(r => r.id === reqId);
       if (idx === -1) return;
       const [req] = panelState.requests.splice(idx, 1);
-
-      if (!panelState.subscribers.some(s => s.deviceId && s.deviceId === req.deviceId)) {
-        panelState.subscribers.unshift({
-          id: 'SUB_' + Date.now(),
-          name: req.name || 'مشترك جديد',
-          phone: req.phone || '',
-          email: req.email || '',
-          deviceId: req.deviceId || '',
-          status: 'active',
-          quota: 'عملاء وعمليات غير محدودة',
-          createdAt: new Date().toISOString().slice(0, 10)
-        });
-      }
+      panelState.subscribers.unshift({ id: 'SUB_' + Date.now(), name: req.name || 'مشترك جديد', phone: req.phone || '', email: '', deviceId: req.deviceId || '', status: 'active', quota: 'نسخة كاملة', createdAt: new Date().toISOString().slice(0,10) });
       await saveCloudNode('subscribers', arrayToMap(panelState.subscribers));
       await saveCloudNode('requests', arrayToMap(panelState.requests));
-      renderAllUI();
-      showToast('✅ تم قبول الجهاز وتفعيله بنجاح');
+      renderAllUI(); showToast('✅ تم القبول والتفعيل');
     }
 
     async function rejectRequest(reqId) {
       panelState.requests = panelState.requests.filter(r => r.id !== reqId);
       await saveCloudNode('requests', arrayToMap(panelState.requests));
-      renderRequests();
-      showToast('✖ تم رفض الطلب');
+      renderRequests(); showToast('✖ تم الرفض');
     }
 
-    // 3. الإشعارات العامة
     function renderNotifForm() {
       const n = panelState.notification || {};
       document.getElementById('notif-title').value = n.title || '';
       document.getElementById('notif-body').value = n.body || '';
       document.getElementById('notif-link').value = n.link || '';
       updateNotifPreview();
-      document.getElementById('notif-current-status').innerHTML = n.active
-        ? `<span style="color:var(--green);">🟢 الإشعار مفعل حالياً ويظهر للمستخدمين (${esc(n.updatedAt || '')})</span>`
-        : '⚪ لا يوجد إشعار عام مفعل حالياً';
+      document.getElementById('notif-current-status').innerHTML = n.active ? `<span style="color:var(--green);">🟢 الإشعار مفعل (${esc(n.updatedAt||'')})</span>` : '⚪ لا يوجد إشعار مفعل';
     }
-
     function updateNotifPreview() {
       document.getElementById('np-title').textContent = document.getElementById('notif-title').value.trim() || 'معاينة عنوان الإشعار';
-      document.getElementById('np-body').textContent = document.getElementById('notif-body').value.trim() || 'سيظهر نص الإشعار للعملاء بهذا الشكل الأنيق عند فتح التطبيق.';
+      document.getElementById('np-body').textContent = document.getElementById('notif-body').value.trim() || 'سيظهر نص الإشعار للعملاء بهذا الشكل.';
     }
-
     async function publishNotification() {
       const title = document.getElementById('notif-title').value.trim();
       const body = document.getElementById('notif-body').value.trim();
       const link = document.getElementById('notif-link').value.trim();
-      if (!title || !body) return showToast('⚠️ اكتب عنوان ونص الإشعار أولاً');
-
-      panelState.notification = {
-        id: 'N_' + Date.now(),
-        active: true, title, body, link,
-        updatedAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
-      };
-      await saveCloudNode('notification', panelState.notification);
-      renderNotifForm();
-      showToast('📣 تم نشر الإشعار لجميع المستخدمين');
+      if (!title || !body) return showToast('⚠️ اكتب العنوان والنص');
+      panelState.notification = { id: 'N_' + Date.now(), active: true, title, body, link, updatedAt: new Date().toISOString().slice(0,16).replace('T',' ') };
+      if (await saveCloudNode('notification', panelState.notification)) { renderNotifForm(); showToast('📣 تم نشر الإشعار بأمان'); }
     }
-
     async function stopNotification() {
       panelState.notification.active = false;
-      await saveCloudNode('notification', panelState.notification);
-      renderNotifForm();
-      showToast('⛔ تم إيقاف الإشعار الحالي');
+      if (await saveCloudNode('notification', panelState.notification)) { renderNotifForm(); showToast('⛔ تم إيقاف الإشعار'); }
     }
 
-    // 4. مركز التحديثات
     function renderUpdateForm() {
       const u = panelState.update || {};
-      document.getElementById('upd-version').value = u.version || '1.2';
+      document.getElementById('upd-version').value = u.version || '1.3';
       document.getElementById('upd-url').value = u.url || '';
       document.getElementById('upd-notes').value = u.notes || '';
       document.getElementById('upd-force').checked = u.force !== false;
-      document.getElementById('upd-current-status').innerHTML = u.active
-        ? `<span style="color:var(--green);">🟢 تحديث مفعل (v${esc(u.version)}) — ${u.force ? 'إجباري 🔒' : 'اختياري'}</span>`
-        : '⚪ لا يوجد تحديث مفعل حالياً';
+      document.getElementById('upd-current-status').innerHTML = u.active ? `<span style="color:var(--green);">🟢 تحديث مفعل (v${esc(u.version)})</span>` : '⚪ لا يوجد تحديث مفعل';
     }
-
     async function publishUpdate() {
       const version = document.getElementById('upd-version').value.trim();
       const url = document.getElementById('upd-url').value.trim();
       const notes = document.getElementById('upd-notes').value.trim();
       const force = document.getElementById('upd-force').checked;
-      if (!version || !url) return showToast('⚠️ أدخل رقم الإصدار ورابط التحميل');
-
-      panelState.update = {
-        active: true, version, url, notes, force,
-        updatedAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
-      };
-      await saveCloudNode('update', panelState.update);
-      renderUpdateForm();
-      showToast(`🚀 تم نشر التحديث v${version} بنجاح`);
+      if (!version || !url) return showToast('⚠️ أدخل الإصدار والرابط');
+      panelState.update = { active: true, version, url, notes, force, updatedAt: new Date().toISOString().slice(0,16).replace('T',' ') };
+      if (await saveCloudNode('update', panelState.update)) { renderUpdateForm(); showToast(`🚀 تم نشر التحديث v${version}`); }
     }
-
     async function stopUpdate() {
       panelState.update.active = false;
-      await saveCloudNode('update', panelState.update);
-      renderUpdateForm();
-      showToast('⛔ تم إيقاف التحديث');
+      if (await saveCloudNode('update', panelState.update)) { renderUpdateForm(); showToast('⛔ تم إيقاف التحديث'); }
     }
 
-    // إعدادات السحابة
-    function openCloudConfigModal() {
-      document.getElementById('cfg-db-url').value = getDbUrl();
-      document.getElementById('cfg-admin-pin').value = getAdminPin();
-      document.getElementById('cloud-modal').classList.add('open');
-    }
-    function closeCloudConfigModal() { document.getElementById('cloud-modal').classList.remove('open'); }
-    function saveCloudConfig() {
-      const url = document.getElementById('cfg-db-url').value.trim().replace(/\/+$/, '');
-      const pin = document.getElementById('cfg-admin-pin').value.trim();
-      localStorage.setItem('amiri_cfg_db_url', url);
-      if (pin) localStorage.setItem('amiri_cfg_admin_pin', pin);
-      closeCloudConfigModal();
-      loadAllCloudData(true);
-    }
-
-    function copyText(txt) {
-      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
-      showToast('📋 تم نسخ: ' + txt);
-    }
-
+    function copyText(txt) { if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(()=>{}); showToast('📋 تم النسخ'); }
     function waContact(phone, name) {
       const clean = String(phone || '').replace(/[^0-9]/g, '');
       const msg = encodeURIComponent(`السلام عليكم أخي ${name}، معك إدارة تطبيق دفتر حسابات العامري Pro.`);
