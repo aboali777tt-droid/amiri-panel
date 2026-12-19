@@ -46,6 +46,11 @@
       background: linear-gradient(135deg, var(--gold), var(--gold-dark));
       color: #0f172a; font-family: inherit; font-size: 15px; font-weight: 900; cursor: pointer;
     }
+    .btn-navy {
+      width: 100%; padding: 12px; border: 1.5px solid var(--gold); border-radius: 13px;
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy-mid));
+      color: var(--gold-light); font-family: inherit; font-size: 14px; font-weight: 900; cursor: pointer;
+    }
     .btn-danger-soft {
       width: 100%; padding: 12px; border: 1.5px solid #fecaca; border-radius: 13px;
       background: #fef2f2; color: var(--red); font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; margin-top: 8px;
@@ -87,6 +92,35 @@
     .stat-card.stop-s .stat-num { color: var(--red); }
     .stat-card.trial-s .stat-num { color: var(--gold-dark); }
 
+    .gen-card {
+      background: linear-gradient(155deg, var(--navy-dark), var(--navy-mid));
+      border: 1.5px solid var(--gold); border-radius: 18px; padding: 15px; margin-bottom: 12px; color: #fff;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+    }
+    .gen-title { font-size: 15px; font-weight: 900; color: var(--gold-light); margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; }
+    .gen-input {
+      width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.18);
+      background: rgba(6, 13, 26, 0.65); color: #fff; font-family: inherit; font-size: 13px;
+      font-weight: 700; outline: none; margin-bottom: 8px; user-select: text;
+    }
+    .gen-input::placeholder { color: #94a3b8; }
+    .gen-input:focus { border-color: var(--gold); }
+    .gen-result {
+      margin-top: 10px; background: rgba(245,158,11,0.14); border: 1.5px dashed var(--gold);
+      border-radius: 12px; padding: 10px; text-align: center; display: none;
+    }
+    .gen-result-code { font-family: monospace; font-size: 17px; font-weight: 900; color: var(--gold-light); letter-spacing: 1px; direction: ltr; }
+
+    .import-banner {
+      background: #fffbeb; border: 1.5px dashed var(--gold-dark); border-radius: 14px;
+      padding: 11px 12px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .import-banner-txt { font-size: 12.5px; font-weight: 800; color: #92400e; }
+    .import-banner-btn {
+      padding: 8px 12px; border: none; border-radius: 10px; background: var(--navy);
+      color: var(--gold-light); font-family: inherit; font-size: 12px; font-weight: 900; white-space: nowrap; cursor: pointer;
+    }
+
     .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
     .search-input { flex: 1; padding: 10px 13px; border-radius: 13px; border: 1.5px solid #cbd5e1; background: #fff; font-family: inherit; font-size: 13.5px; font-weight: 700; outline: none; }
     .add-sub-btn { padding: 0 14px; border: none; border-radius: 13px; background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: var(--navy); font-family: inherit; font-size: 13px; font-weight: 900; cursor: pointer; }
@@ -106,12 +140,17 @@
     .badge.gold { background: #fef3c7; color: #92400e; }
     .badge.navy { background: #dbeafe; color: #1e3a8a; }
     .sub-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0; }
-    .dev-pill { font-family: monospace; font-size: 11.5px; background: #f8fafc; border: 1px dashed #cbd5e1; padding: 4px 8px; border-radius: 8px; color: #334155; cursor: pointer; }
-    .sub-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; padding-top: 9px; border-top: 1px solid #f1f5f9; }
+    .code-pill {
+      font-family: monospace; font-size: 12px; font-weight: 900; background: #0f172a;
+      color: #fbbf24; border: 1px solid #f59e0b; padding: 4px 9px; border-radius: 8px; cursor: pointer; direction: ltr;
+    }
+    .dev-pill { font-family: monospace; font-size: 11.5px; background: #f8fafc; border: 1px dashed #cbd5e1; padding: 4px 8px; border-radius: 8px; color: #334155; cursor: pointer; direction: ltr; }
+    .sub-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; padding-top: 9px; border-top: 1px solid #f1f5f9; }
     .sub-act-btn { padding: 7px 4px; border-radius: 9px; border: 1px solid #e2e8f0; background: #f8fafc; color: var(--navy); font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; }
     .sub-act-btn.wa { background: #dcfce7; color: #15803d; border-color: #86efac; }
     .sub-act-btn.stop { background: #fef2f2; color: var(--red); border-color: #fecaca; }
     .sub-act-btn.go { background: #dbeafe; color: var(--navy-mid); border-color: #93c5fd; }
+    .sub-act-btn.warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
 
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 12.5px; font-weight: 800; color: var(--navy-mid); margin-bottom: 5px; }
@@ -191,9 +230,32 @@
         <div class="stat-card trial-s"><div class="stat-num" id="st-trial">0</div><div class="stat-lbl">تجريبي</div></div>
         <div class="stat-card stop-s"><div class="stat-num" id="st-stopped">0</div><div class="stat-lbl">موقوف</div></div>
       </div>
+
+      <!-- مولّد أكواد التفعيل المدمج (أونلاين + أوفلاين) بنفس الهوية الكحلية والذهبية -->
+      <div class="gen-card">
+        <div class="gen-title">
+          <span>🔑 مولّد أكواد التفعيل (أونلاين / أوفلاين)</span>
+          <span class="badge gold">حتى 3 أجهزة</span>
+        </div>
+        <input type="text" id="gen-name" class="gen-input" placeholder="اسم المشترك (مثال: بقالة الأمانة)" />
+        <input type="tel" id="gen-phone" class="gen-input" dir="ltr" placeholder="رقم هاتف المشترك (77XXXXXXX)" />
+        <input type="text" id="gen-devid" class="gen-input" dir="ltr" placeholder="معرّف جهاز العميل (اختياري للتفعيل أوفلاين)" />
+        <button type="button" class="btn-gold" onclick="generateAndRegisterSubscriber()">⚡ توليد كود التفعيل وتسجيل المشترك</button>
+        <div id="gen-result" class="gen-result">
+          <div style="font-size:11.5px;color:#cbd5e1;margin-bottom:4px;">تم التوليد والحفظ في السحابة — اضغط لنسخ الكود:</div>
+          <div id="gen-result-code" class="gen-result-code" onclick="copyText(this.textContent)"></div>
+        </div>
+      </div>
+
+      <!-- شريط استيراد المشتركين الـ 7 السابقين بضغطة زر -->
+      <div id="legacy-import-banner" class="import-banner" style="display:none;">
+        <div class="import-banner-txt">📦 يوجد مشتركين سابقين (7) جاهزين للنقل إلى السحابة</div>
+        <button type="button" class="import-banner-btn" onclick="importLegacySubscribers()">📥 نقل الآن</button>
+      </div>
+
       <div class="search-row">
-        <input type="text" id="sub-search" class="search-input" placeholder="🔍 ابحث بالاسم أو الهاتف أو المعرّف..." oninput="renderSubscribers()" />
-        <button type="button" class="add-sub-btn" onclick="openAddSubscriberModal()">+ مشترك</button>
+        <input type="text" id="sub-search" class="search-input" placeholder="🔍 ابحث بالاسم أو الهاتف أو الكود أو المعرّف..." oninput="renderSubscribers()" />
+        <button type="button" class="add-sub-btn" onclick="openAddSubscriberModal()">+ يدوي</button>
       </div>
       <div id="subscribers-list"></div>
     </section>
@@ -252,8 +314,9 @@
       <input type="hidden" id="edit-sub-id" />
       <div class="field"><label>اسم العميل / المحل</label><input type="text" id="m-sub-name" /></div>
       <div class="field"><label>رقم الهاتف (واتساب)</label><input type="tel" id="m-sub-phone" dir="ltr" /></div>
+      <div class="field"><label>كود التفعيل (Code)</label><input type="text" id="m-sub-code" dir="ltr" placeholder="AMIRI-XXXX-XXXX" /></div>
+      <div class="field"><label>معرّف الجهاز (Device ID)</label><input type="text" id="m-sub-devid" dir="ltr" placeholder="AMIRI-XXXX-XXXX" /></div>
       <div class="field"><label>البريد الإلكتروني</label><input type="email" id="m-sub-email" dir="ltr" /></div>
-      <div class="field"><label>معرّف الجهاز (Device ID)</label><input type="text" id="m-sub-devid" dir="ltr" /></div>
       <div class="field">
         <label>حالة الاشتراك</label>
         <select id="m-sub-status">
@@ -262,7 +325,7 @@
           <option value="suspended">⛔ موقوف</option>
         </select>
       </div>
-      <div class="field"><label>ملاحظة / الحصة</label><input type="text" id="m-sub-quota" value="عملاء وعمليات غير محدودة" /></div>
+      <div class="field"><label>ملاحظة / الحصة</label><input type="text" id="m-sub-quota" value="نسخة كاملة (3 أجهزة)" /></div>
       <button type="button" class="btn-gold" onclick="saveSubscriber()">💾 حفظ البيانات</button>
       <button type="button" class="btn-danger-soft" onclick="closeSubModal()">إغلاق</button>
     </div>
@@ -271,6 +334,17 @@
   <script>
     const FIREBASE_DB_URL = 'https://bhaa-a38ee-default-rtdb.firebaseio.com';
     const FIREBASE_API_KEY = 'AIzaSyC64c_p4ZlXZ8LoYxIq_B6EWvJkasLDc4o';
+
+    // المشتركون الـ 7 السابقون من لوحة Workers الجاهزون للنقل المباشر
+    const LEGACY_SUBSCRIBERS = [
+      { id: 'SUB_AMIRID90CC4DB', name: 'مركز ابوالعز فون', phone: '738303585', email: '', deviceId: 'AMIRI-D90C-C4DB', devices: ['AMIRI-D90C-C4DB'], maxDevices: 3, code: 'AMIRI-T33L-HYXW', status: 'active', quota: 'نسخة كاملة (3 أجهزة)', createdAt: '2026-12-19' },
+      { id: 'SUB_AMIRICURBE3AX', name: 'ابو العز العامري', phone: '739028118', email: '', deviceId: 'AMIRI-CURB-E3AX', devices: ['AMIRI-CURB-E3AX'], maxDevices: 3, code: 'AMIRI-HRYW-MFAK', status: 'active', quota: 'نسخة كاملة (3 أجهزة)', createdAt: '2026-12-19' },
+      { id: 'SUB_AMIRI8CMRP235', name: 'عبدالملك الحوري الريمي', phone: '771168112', email: '', deviceId: 'AMIRI-8CMR-P235', devices: ['AMIRI-8CMR-P235'], maxDevices: 3, code: 'AMIRI-DUDD-DHUU', status: 'active', quota: 'نسخة كاملة (3 أجهزة)', createdAt: '2026-12-19' },
+      { id: 'SUB_AMIRI9WFBAX7T', name: 'عبدالمجيد سعيد محمد صالح', phone: '770242927', email: '', deviceId: 'AMIRI-9WFB-AX7T', devices: ['AMIRI-9WFB-AX7T'], maxDevices: 3, code: 'AMIRI-NFRV-MN8U', status: 'active', quota: 'نسخة كاملة (3 أجهزة)', createdAt: '2026-12-19' },
+      { id: 'SUB_AMIRINEEBQR8T', name: 'علاء الدين العامري', phone: '739028118', email: '', deviceId: 'AMIRI-NEEB-QR8T', devices: ['AMIRI-NEEB-QR8T'], maxDevices: 3, code: 'AMIRI-CM9P-XF4B', status: 'active', quota: 'نسخة كاملة (3 أجهزة)', createdAt: '2026-12-19' },
+      { id: 'SUB_AMIRIA5KYLYS5', name: 'دفتر حسابات العامري', phone: '739028118', email: '', deviceId: 'AMIRI-A5KY-LYS5', devices: ['AMIRI-A5KY-LYS5'], maxDevices: 3, code: 'AMIRI-2VVP-Q6XT', status: 'active', quota: 'نسخة كاملة (3 أجهزة)', createdAt: '2026-12-19' },
+      { id: 'SUB_AMIRIDPJBRNKH', name: 'بهاء الدين احمد سعيد العامري', phone: '773500327', email: '', deviceId: 'AMIRI-DPJB-RNKH', devices: ['AMIRI-DPJB-RNKH'], maxDevices: 3, code: 'AMIRI-8UXA-RDA6', status: 'active', quota: 'نسخة كاملة (3 أجهزة)', createdAt: '2026-12-19' }
+    ];
 
     let panelState = {
       subscribers: [], requests: [],
@@ -367,6 +441,12 @@
       t.textContent = msg; t.classList.add('show');
       clearTimeout(window._tTimer);
       window._tTimer = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function generateActivationCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const part = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+      return `AMIRI-${part()}-${part()}`;
     }
 
     async function doAdminLogin() {
@@ -481,9 +561,74 @@
       return m;
     }
 
+    function getSubDevices(s) {
+      if (Array.isArray(s.devices) && s.devices.length) return s.devices.filter(Boolean);
+      return s.deviceId ? [s.deviceId] : [];
+    }
+
+    function checkLegacyImportBanner() {
+      const existingIds = new Set((panelState.subscribers || []).map(s => s.id));
+      const missing = LEGACY_SUBSCRIBERS.filter(ls => !existingIds.has(ls.id));
+      const banner = document.getElementById('legacy-import-banner');
+      if (banner) {
+        banner.style.display = missing.length > 0 ? 'flex' : 'none';
+      }
+    }
+
+    async function importLegacySubscribers() {
+      const existingIds = new Set((panelState.subscribers || []).map(s => s.id));
+      let added = 0;
+      LEGACY_SUBSCRIBERS.forEach(ls => {
+        if (!existingIds.has(ls.id)) {
+          panelState.subscribers.push({ ...ls });
+          added++;
+        }
+      });
+      if (!added) return showToast('✅ جميع المشتركين السابقين موجودون بالفعل');
+      if (await saveCloudNode('subscribers', arrayToMap(panelState.subscribers))) {
+        renderSubscribers();
+        showToast(`✅ تم نقل ${added} مشتركين إلى السحابة بنجاح`);
+      }
+    }
+
+    async function generateAndRegisterSubscriber() {
+      const name = document.getElementById('gen-name').value.trim();
+      const phone = document.getElementById('gen-phone').value.trim();
+      const devId = document.getElementById('gen-devid').value.trim().toUpperCase();
+      if (!name) return showToast('⚠️ أدخل اسم المشترك أولاً');
+
+      const code = generateActivationCode();
+      const newSub = {
+        id: 'SUB_' + Date.now(),
+        name,
+        phone,
+        email: '',
+        code,
+        deviceId: devId,
+        devices: devId ? [devId] : [],
+        maxDevices: 3,
+        status: 'active',
+        quota: 'نسخة كاملة (3 أجهزة)',
+        createdAt: new Date().toISOString().slice(0, 10)
+      };
+
+      panelState.subscribers.unshift(newSub);
+      if (await saveCloudNode('subscribers', arrayToMap(panelState.subscribers))) {
+        document.getElementById('gen-name').value = '';
+        document.getElementById('gen-phone').value = '';
+        document.getElementById('gen-devid').value = '';
+        document.getElementById('gen-result-code').textContent = code;
+        document.getElementById('gen-result').style.display = 'block';
+        renderSubscribers();
+        copyText(code);
+        showToast(`⚡ تم التوليد والحفظ ونسخ الكود: ${code}`);
+      }
+    }
+
     function renderAllUI() { renderSubscribers(); renderRequests(); renderNotifForm(); renderUpdateForm(); }
 
     function renderSubscribers() {
+      checkLegacyImportBanner();
       const q = (document.getElementById('sub-search').value || '').trim().toLowerCase();
       const list = panelState.subscribers || [];
       document.getElementById('st-total').textContent = list.length;
@@ -491,31 +636,79 @@
       document.getElementById('st-trial').textContent = list.filter(s => s.status === 'trial').length;
       document.getElementById('st-stopped').textContent = list.filter(s => s.status === 'suspended').length;
 
-      const filtered = list.filter(s => !q || (s.name||'').toLowerCase().includes(q) || (s.phone||'').includes(q) || (s.deviceId||'').toLowerCase().includes(q));
+      const filtered = list.filter(s =>
+        !q ||
+        (s.name || '').toLowerCase().includes(q) ||
+        (s.phone || '').includes(q) ||
+        (s.code || '').toLowerCase().includes(q) ||
+        (s.deviceId || '').toLowerCase().includes(q) ||
+        getSubDevices(s).some(d => d.toLowerCase().includes(q))
+      );
       const box = document.getElementById('subscribers-list');
-      if (!filtered.length) { box.innerHTML = '<div class="panel-card" style="text-align:center;color:var(--muted);font-weight:700;">لا يوجد مشتركين حالياً</div>'; return; }
+      if (!filtered.length) {
+        box.innerHTML = '<div class="panel-card" style="text-align:center;color:var(--muted);font-weight:700;">لا يوجد مشتركين حالياً</div>';
+        return;
+      }
 
       box.innerHTML = filtered.map(s => {
         const stClass = s.status === 'suspended' ? 'suspended' : (s.status === 'trial' ? 'trial' : '');
-        const stBadge = s.status === 'active' ? '<span class="badge green">✔ نشط</span>' : s.status === 'trial' ? '<span class="badge gold">⏳ تجريبي</span>' : '<span class="badge red">⛔ موقوف</span>';
+        const stBadge = s.status === 'active'
+          ? '<span class="badge green">✔ نشط</span>'
+          : s.status === 'trial'
+          ? '<span class="badge gold">⏳ تجريبي</span>'
+          : '<span class="badge red">⛔ موقوف</span>';
+        const devs = getSubDevices(s);
+        const maxD = s.maxDevices || 3;
         return `
           <div class="sub-card ${stClass}">
             <div class="sub-head">
-              <div><div class="sub-name">${esc(s.name)}</div>${s.phone ? `<div class="sub-meta">📞 ${esc(s.phone)}</div>` : ''}</div>
+              <div>
+                <div class="sub-name">${esc(s.name)}</div>
+                ${s.phone ? `<div class="sub-meta">📞 ${esc(s.phone)}</div>` : ''}
+              </div>
               ${stBadge}
             </div>
             <div class="sub-badges">
-              <span class="badge navy">📦 ${esc(s.quota || 'النسخة الكاملة')}</span>
-              ${s.deviceId ? `<span class="dev-pill" onclick="copyText(${handlerArg(s.deviceId)})">📱 ${esc(s.deviceId)} 📋</span>` : ''}
+              ${s.code ? `<span class="code-pill" onclick="copyText(${handlerArg(s.code)})">🔑 ${esc(s.code)}</span>` : ''}
+              <span class="badge navy">📱 ${devs.length} / ${maxD} أجهزة</span>
+              ${devs.map(d => `<span class="dev-pill" onclick="copyText(${handlerArg(d)})">${esc(d)} 📋</span>`).join('')}
             </div>
             <div class="sub-actions">
+              ${s.code ? `<button type="button" class="sub-act-btn wa" onclick="copyText(${handlerArg(s.code)})">📋 نسخ الكود</button>` : `<button type="button" class="sub-act-btn" onclick="openAddSubscriberModal(${handlerArg(s.id)})">✏️ تعديل</button>`}
+              <button type="button" class="sub-act-btn go" onclick="transferDevice(${handlerArg(s.id)})">📱 نقل لجهاز</button>
+              <button type="button" class="sub-act-btn warn" onclick="resetDevices(${handlerArg(s.id)})">♻️ تصفير</button>
               <button type="button" class="sub-act-btn ${s.status === 'suspended' ? 'go' : 'stop'}" onclick="toggleSubStatus(${handlerArg(s.id)})">${s.status === 'suspended' ? '✅ تفعيل' : '⛔ إيقاف'}</button>
+              <button type="button" class="sub-act-btn wa" onclick="waContact(${handlerArg(s.phone || '')},${handlerArg(s.name || '')},${handlerArg(s.code || '')})">💬 واتساب</button>
               <button type="button" class="sub-act-btn" onclick="openAddSubscriberModal(${handlerArg(s.id)})">✏️ تعديل</button>
-              <button type="button" class="sub-act-btn wa" onclick="waContact(${handlerArg(s.phone || '')},${handlerArg(s.name || '')})">💬 واتساب</button>
-              <button type="button" class="sub-act-btn stop" onclick="deleteSubscriber(${handlerArg(s.id)})">🗑️ حذف</button>
             </div>
           </div>`;
       }).join('');
+    }
+
+    async function transferDevice(id) {
+      const s = panelState.subscribers.find(x => x.id === id);
+      if (!s) return;
+      const newDev = prompt(`أدخل معرّف الجهاز الجديد للمشترك (${s.name}):`, s.deviceId || '');
+      if (newDev === null) return;
+      const clean = newDev.trim().toUpperCase();
+      s.deviceId = clean;
+      s.devices = clean ? [clean] : [];
+      if (await saveCloudNode('subscribers', arrayToMap(panelState.subscribers))) {
+        renderSubscribers();
+        showToast('📱 تم نقل الاشتراك للجهاز الجديد');
+      }
+    }
+
+    async function resetDevices(id) {
+      const s = panelState.subscribers.find(x => x.id === id);
+      if (!s) return;
+      if (!confirm(`تصفير جميع الأجهزة المرتبطة بالمشترك (${s.name})؟`)) return;
+      s.deviceId = '';
+      s.devices = [];
+      if (await saveCloudNode('subscribers', arrayToMap(panelState.subscribers))) {
+        renderSubscribers();
+        showToast('♻️ تم تصفير الأجهزة بنجاح');
+      }
     }
 
     function openAddSubscriberModal(editId = '') {
@@ -526,15 +719,17 @@
         document.getElementById('sub-modal-title').textContent = '✏️ تعديل مشترك';
         document.getElementById('m-sub-name').value = s.name || '';
         document.getElementById('m-sub-phone').value = s.phone || '';
+        document.getElementById('m-sub-code').value = s.code || '';
         document.getElementById('m-sub-email').value = s.email || '';
         document.getElementById('m-sub-devid').value = s.deviceId || '';
         document.getElementById('m-sub-status').value = s.status || 'active';
-        document.getElementById('m-sub-quota').value = s.quota || 'عملاء وعمليات غير محدودة';
+        document.getElementById('m-sub-quota').value = s.quota || 'نسخة كاملة (3 أجهزة)';
       } else {
         document.getElementById('sub-modal-title').textContent = '➕ إضافة مشترك جديد';
         ['m-sub-name','m-sub-phone','m-sub-email','m-sub-devid'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('m-sub-code').value = generateActivationCode();
         document.getElementById('m-sub-status').value = 'active';
-        document.getElementById('m-sub-quota').value = 'عملاء وعمليات غير محدودة';
+        document.getElementById('m-sub-quota').value = 'نسخة كاملة (3 أجهزة)';
       }
       document.getElementById('sub-modal').classList.add('open');
     }
@@ -544,6 +739,7 @@
       const editId = document.getElementById('edit-sub-id').value;
       const name = document.getElementById('m-sub-name').value.trim();
       const phone = document.getElementById('m-sub-phone').value.trim();
+      const code = document.getElementById('m-sub-code').value.trim().toUpperCase() || generateActivationCode();
       const email = document.getElementById('m-sub-email').value.trim();
       const deviceId = document.getElementById('m-sub-devid').value.trim().toUpperCase();
       const status = document.getElementById('m-sub-status').value;
@@ -552,9 +748,16 @@
 
       if (editId) {
         const s = panelState.subscribers.find(x => x.id === editId);
-        if (s) Object.assign(s, { name, phone, email, deviceId, status, quota });
+        if (s) {
+          const devs = deviceId ? Array.from(new Set([deviceId, ...getSubDevices(s).filter(d => d !== s.deviceId)])) : [];
+          Object.assign(s, { name, phone, code, email, deviceId, devices: devs, maxDevices: s.maxDevices || 3, status, quota });
+        }
       } else {
-        panelState.subscribers.unshift({ id: 'SUB_' + Date.now(), name, phone, email, deviceId, status, quota, createdAt: new Date().toISOString().slice(0,10) });
+        panelState.subscribers.unshift({
+          id: 'SUB_' + Date.now(), name, phone, code, email, deviceId,
+          devices: deviceId ? [deviceId] : [], maxDevices: 3, status, quota,
+          createdAt: new Date().toISOString().slice(0,10)
+        });
       }
       if (await saveCloudNode('subscribers', arrayToMap(panelState.subscribers))) {
         renderSubscribers(); closeSubModal(); showToast('✅ تم الحفظ بأمان');
@@ -571,7 +774,7 @@
     }
 
     async function deleteSubscriber(id) {
-      if (!confirm('حذف المشترك؟')) return;
+      if (!confirm('حذف المشترك نهائياً؟')) return;
       panelState.subscribers = panelState.subscribers.filter(x => x.id !== id);
       if (await saveCloudNode('subscribers', arrayToMap(panelState.subscribers))) {
         renderSubscribers(); showToast('🗑️ تم الحذف');
@@ -602,7 +805,13 @@
       const idx = panelState.requests.findIndex(r => r.id === reqId);
       if (idx === -1) return;
       const [req] = panelState.requests.splice(idx, 1);
-      panelState.subscribers.unshift({ id: 'SUB_' + Date.now(), name: req.name || 'مشترك جديد', phone: req.phone || '', email: '', deviceId: req.deviceId || '', status: 'active', quota: 'نسخة كاملة', createdAt: new Date().toISOString().slice(0,10) });
+      const dev = (req.deviceId || '').toUpperCase();
+      panelState.subscribers.unshift({
+        id: 'SUB_' + Date.now(), name: req.name || 'مشترك جديد', phone: req.phone || '',
+        email: '', code: generateActivationCode(), deviceId: dev, devices: dev ? [dev] : [],
+        maxDevices: 3, status: 'active', quota: 'نسخة كاملة (3 أجهزة)',
+        createdAt: new Date().toISOString().slice(0,10)
+      });
       await saveCloudNode('subscribers', arrayToMap(panelState.subscribers));
       await saveCloudNode('requests', arrayToMap(panelState.requests));
       renderAllUI(); showToast('✅ تم القبول والتفعيل');
@@ -661,10 +870,15 @@
       if (await saveCloudNode('update', panelState.update)) { renderUpdateForm(); showToast('⛔ تم إيقاف التحديث'); }
     }
 
-    function copyText(txt) { if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(()=>{}); showToast('📋 تم النسخ'); }
-    function waContact(phone, name) {
+    function copyText(txt) {
+      if (!txt) return;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(()=>{});
+      showToast('📋 تم النسخ: ' + txt);
+    }
+    function waContact(phone, name, code = '') {
       const clean = String(phone || '').replace(/[^0-9]/g, '');
-      const msg = encodeURIComponent(`السلام عليكم أخي ${name}، معك إدارة تطبيق دفتر حسابات العامري Pro.`);
+      const extra = code ? `\nكود التفعيل الخاص بك: ${code}` : '';
+      const msg = encodeURIComponent(`السلام عليكم أخي ${name}، معك إدارة تطبيق دفتر حسابات العامري Pro.${extra}`);
       window.open(clean ? `https://wa.me/${clean}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank', 'noopener,noreferrer');
     }
   </script>
