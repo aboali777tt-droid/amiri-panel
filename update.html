@@ -19,13 +19,15 @@
     .download:hover, .download:focus { background: #FBBF24; }
     .download:focus { outline: 2px solid #F8FAFC; outline-offset: 3px; }
     .file { color: #C8D3E4; margin: 8px 0 0; font-size: 13px; }
-    .browser-help { margin-top: 15px; padding: 10px; border: 1px solid #34445E; border-radius: 11px; color: #DFE7F4; font-size: 13px; }
+    .browser-help { margin: 0 0 14px; padding: 12px 10px; border: 1px solid #A27740; border-radius: 11px; background: #172238; color: #E3EBF7; font-size: 14px; }
+    .browser-help h2 { margin-bottom: 4px; }
     .browser-help p { margin: 0 0 7px; }
-    .browser-help p:last-child { margin: 7px 0 0; }
-    .browser-link { display: block; min-height: 44px; padding: 8px; border: 1px solid #A27740; border-radius: 8px; color: #FFD47B; text-decoration: none; font-weight: bold; font-size: 15px; }
-    .browser-link:hover, .browser-link:focus { background: #332918; }
-    .browser-link:focus { outline: 2px solid #F8FAFC; outline-offset: 2px; }
-    .browser-address { display: block; color: #F8FAFC; direction: ltr; unicode-bidi: embed; overflow-wrap: break-word; }
+    .browser-help p:last-child { margin: 8px 0 0; }
+    .browser-address { display: block; padding: 6px 3px; border-radius: 6px; background: #0F172A; color: #F8FAFC; direction: ltr; unicode-bidi: embed; overflow-wrap: break-word; -webkit-user-select: text; user-select: text; font-size: 13px; }
+    .copy-url { display: block; width: 100%; min-height: 44px; margin-top: 8px; padding: 8px; border: 1px solid #A27740; border-radius: 8px; background: #172238; color: #FFD47B; font: inherit; font-weight: bold; cursor: pointer; }
+    .copy-url:hover, .copy-url:focus { background: #332918; }
+    .copy-url:focus { outline: 2px solid #F8FAFC; outline-offset: 2px; }
+    .copy-result { display: block; min-height: 1.4em; color: #BBF7D0; font-size: 13px; }
     .section { border-top: 1px solid #34445E; padding-top: 14px; margin-top: 18px; }
     h2 { margin: 0 0 5px; color: #FBBF24; font-size: 16px; }
     ul { margin: 0; padding: 0 20px 0 0; }
@@ -45,14 +47,16 @@
         <span class="mark" aria-hidden="true">1.2</span>
         <p class="version">تحديث جديد متوفر • الإصدار <bdi>1.2</bdi></p>
         <h1 id="app-name">دفتر حسابات العامري <bdi>Pro</bdi></h1>
+        <section class="browser-help" aria-labelledby="browser-title">
+          <h2 id="browser-title">تقرأ هذه الصفحة داخل التطبيق؟</h2>
+          <p>اضغط «نسخ الرابط»، أو اضغط مطوّلًا على العنوان وحدده كاملًا وانسخه.</p>
+          <span class="browser-address" id="browser-address" dir="ltr">https://amiri-panel.vercel.app/<wbr>update.html</span>
+          <button class="copy-url" id="copy-url" type="button">نسخ الرابط</button>
+          <span class="copy-result" id="copy-result" role="status" aria-live="polite"></span>
+          <p>افتح <strong>Chrome</strong>، والصق العنوان في شريط العناوين، ثم اضغط زر التنزيل الذهبي هناك. إذا كنت في Chrome بالفعل، اضغط الزر أدناه مباشرة.</p>
+        </section>
         <a class="download" href="https://github.com/aboali777tt-droid/amiri-panel/releases/download/v1.2/DaftarAmiri-v1.2.apk">تنزيل التحديث الآن</a>
         <p class="file"><bdi>APK</bdi> لأندرويد · <bdi>5.81</bdi> ميجابايت</p>
-        <div class="browser-help">
-          <p>إذا فتحت هذه الصفحة من داخل التطبيق ولم يبدأ التنزيل، جرّب:</p>
-          <a class="browser-link" href="intent://amiri-panel.vercel.app/update.html#Intent;scheme=https;action=android.intent.action.VIEW;end">فتح في المتصفح</a>
-          <p>إذا لم يفتح المتصفح، افتح Chrome بنفسك واكتب هذا العنوان. إذا كنت في Chrome بالفعل، استخدم زر التنزيل الذهبي فقط.</p>
-          <span class="browser-address" dir="ltr">https://amiri-panel.vercel.app/<wbr>update.html</span>
-        </div>
       </header>
       <section class="section" aria-labelledby="whats-new">
         <h2 id="whats-new">الجديد في هذا الإصدار</h2>
@@ -69,5 +73,52 @@
       </section>
     </article>
   </main>
+  <script>
+    (function () {
+      var button = document.getElementById('copy-url');
+      var address = document.getElementById('browser-address').textContent;
+      var result = document.getElementById('copy-result');
+      var timer;
+
+      function copied() {
+        result.textContent = 'تم النسخ';
+        window.clearTimeout(timer);
+        timer = window.setTimeout(function () { result.textContent = ''; }, 2000);
+      }
+
+      function legacyCopy() {
+        if (typeof document.execCommand !== 'function') return;
+        var previous = document.activeElement;
+        var field = document.createElement('textarea');
+        field.value = address;
+        field.setAttribute('readonly', 'readonly');
+        field.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+        document.body.appendChild(field);
+        try {
+          field.focus();
+          field.select();
+          field.setSelectionRange(0, address.length);
+          if (document.execCommand('copy')) copied();
+        } catch (ignored) {
+          // The displayed address remains selectable if clipboard access is blocked.
+        } finally {
+          document.body.removeChild(field);
+          if (previous && previous !== document.body && typeof previous.focus === 'function') previous.focus();
+        }
+      }
+
+      button.addEventListener('click', function () {
+        result.textContent = '';
+        window.clearTimeout(timer);
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(address).then(copied, legacyCopy);
+            return;
+          }
+        } catch (ignored) {}
+        legacyCopy();
+      });
+    }());
+  </script>
 </body>
 </html>
