@@ -19,6 +19,13 @@
     .download:hover, .download:focus { background: #FBBF24; }
     .download:focus { outline: 2px solid #F8FAFC; outline-offset: 3px; }
     .file { color: #C8D3E4; margin: 8px 0 0; font-size: 13px; }
+    .browser-help { margin-top: 15px; padding: 10px; border: 1px solid #34445E; border-radius: 11px; color: #DFE7F4; font-size: 13px; }
+    .browser-help p { margin: 0 0 7px; }
+    .browser-help p:last-child { margin: 7px 0 0; }
+    .browser-link { display: block; min-height: 44px; padding: 8px; border: 1px solid #A27740; border-radius: 8px; color: #FFD47B; text-decoration: none; font-weight: bold; font-size: 15px; }
+    .browser-link:hover, .browser-link:focus { background: #332918; }
+    .browser-link:focus { outline: 2px solid #F8FAFC; outline-offset: 2px; }
+    .browser-address { display: block; color: #F8FAFC; direction: ltr; unicode-bidi: embed; overflow-wrap: break-word; }
     .section { border-top: 1px solid #34445E; padding-top: 14px; margin-top: 18px; }
     h2 { margin: 0 0 5px; color: #FBBF24; font-size: 16px; }
     ul { margin: 0; padding: 0 20px 0 0; }
@@ -40,6 +47,12 @@
         <h1 id="app-name">دفتر حسابات العامري <bdi>Pro</bdi></h1>
         <a class="download" href="https://github.com/aboali777tt-droid/amiri-panel/releases/download/v1.2/DaftarAmiri-v1.2.apk">تنزيل التحديث الآن</a>
         <p class="file"><bdi>APK</bdi> لأندرويد · <bdi>5.81</bdi> ميجابايت</p>
+        <div class="browser-help">
+          <p>إذا فتحت هذه الصفحة من داخل التطبيق ولم يبدأ التنزيل، جرّب:</p>
+          <a class="browser-link" href="intent://amiri-panel.vercel.app/update.html#Intent;scheme=https;action=android.intent.action.VIEW;end">فتح في المتصفح</a>
+          <p>إذا لم يفتح المتصفح، افتح Chrome بنفسك واكتب هذا العنوان. إذا كنت في Chrome بالفعل، استخدم زر التنزيل الذهبي فقط.</p>
+          <span class="browser-address" dir="ltr">https://amiri-panel.vercel.app/<wbr>update.html</span>
+        </div>
       </header>
       <section class="section" aria-labelledby="whats-new">
         <h2 id="whats-new">الجديد في هذا الإصدار</h2>
