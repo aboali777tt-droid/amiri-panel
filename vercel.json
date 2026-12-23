@@ -1,8 +1,8 @@
 {
   "rewrites": [
     {
-      "source": "/api/admin/create",
-      "destination": "https://amiri-api.bhaaldynalmryry.workers.dev/api/admin/create"
+      "source": "/api/admin/(.*)",
+      "destination": "https://amiri-api.bhaaldynalmryry.workers.dev/api/admin/$1"
     }
   ]
 }

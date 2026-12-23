@@ -903,5 +903,122 @@
       window.open(clean ? `https://wa.me/${clean}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank', 'noopener,noreferrer');
     }
   </script>
+
+<script id="amiri-pro-enhancements">
+(function() {
+  // 1. قفل زر التوليد ومنع تكرار معرّف الجهاز
+  const _origGen = window.generateAndRegisterSubscriber;
+  if (typeof _origGen === 'function') {
+    window._genBusy = false;
+    window.generateAndRegisterSubscriber = async function() {
+      if (window._genBusy) return;
+      const devInput = document.getElementById('gen-devid');
+      const devId = devInput ? devInput.value.trim().toUpperCase() : '';
+      if (devId && window.panelState && Array.isArray(panelState.subscribers)) {
+        const dup = panelState.subscribers.find(s => (s.deviceId || '').toUpperCase() === devId);
+        if (dup && !confirm('⚠️ معرّف الجهاز هذا مسجّل مسبقاً باسم: ' + dup.name + '\nهل تريد المتابعة وتوليد كود جديد؟')) {
+          return;
+        }
+      }
+      const btn = document.querySelector('[onclick*="generateAndRegisterSubscriber"]');
+      const oldText = btn ? btn.innerHTML : '';
+      window._genBusy = true;
+      if (btn) { btn.disabled = true; btn.innerHTML = '⏳ جاري التوليد والربط...'; btn.style.opacity = '0.7'; }
+      try {
+        return await _origGen.apply(this, arguments);
+      } finally {
+        window._genBusy = false;
+        if (btn) { btn.disabled = false; btn.innerHTML = oldText; btn.style.opacity = '1'; }
+      }
+    };
+  }
+
+  // 2. زر الحذف الآمن داخل نافذة "تعديل مشترك" فقط
+  const _origOpenModal = window.openAddSubscriberModal;
+  if (typeof _origOpenModal === 'function') {
+    window.openAddSubscriberModal = function(editId = '') {
+      _origOpenModal.apply(this, arguments);
+      const modal = document.getElementById('sub-modal');
+      if (!modal) return;
+      let delBtn = document.getElementById('amiri-safe-del-btn');
+      if (!delBtn) {
+        const container = modal.querySelector('.modal-content, .modal-box, .modal-card, form') || modal.firstElementChild;
+        delBtn = document.createElement('button');
+        delBtn.id = 'amiri-safe-del-btn';
+        delBtn.type = 'button';
+        delBtn.style.cssText = 'width:100%;margin-top:10px;padding:11px;border:1px solid #ef4444;background:rgba(239,68,68,0.12);color:#ef4444;border-radius:10px;font-weight:bold;cursor:pointer;font-family:inherit;';
+        delBtn.textContent = '🗑️ حذف هذا المشترك نهائياً';
+        container.appendChild(delBtn);
+      }
+      if (editId) {
+        delBtn.style.display = 'block';
+        delBtn.onclick = async function() {
+          const s = (window.panelState && panelState.subscribers || []).find(x => x.id === editId);
+          if (confirm('⚠️ تحذير نهائي:\nهل أنت متأكد من حذف المشترك "' + (s ? s.name : '') + '"؟')) {
+            if (typeof window.closeSubModal === 'function') closeSubModal();
+            if (typeof window.deleteSubscriber === 'function') await deleteSubscriber(editId);
+          }
+        };
+      } else {
+        delBtn.style.display = 'none';
+      }
+    };
+  }
+
+  // 3. مزامنة إيقاف/تفعيل المشترك مع سيرفر Cloudflare
+  const _origToggle = window.toggleSubStatus;
+  if (typeof _origToggle === 'function') {
+    window.toggleSubStatus = async function(id) {
+      const res = await _origToggle.apply(this, arguments);
+      try {
+        const s = (window.panelState && panelState.subscribers || []).find(x => x.id === id);
+        const cfPass = localStorage.getItem('amiri_cf_pass') || '';
+        if (s && s.code && cfPass) {
+          fetch('/api/admin/update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-admin-pass': cfPass },
+            body: JSON.stringify({ license_code: s.code, action: s.status === 'active' ? 'activate' : 'suspend' })
+          }).catch(() => {});
+        }
+      } catch (e) {}
+      return res;
+    };
+  }
+
+  // 4. شريط الإحصائيات + زر النسخ الاحتياطي
+  const _origRender = window.renderSubscribers;
+  if (typeof _origRender === 'function') {
+    window.renderSubscribers = function() {
+      _origRender.apply(this, arguments);
+      const subs = (window.panelState && panelState.subscribers) || [];
+      const active = subs.filter(s => s.status === 'active').length;
+      const stopped = subs.length - active;
+      let bar = document.getElementById('amiri-stats-bar');
+      if (!bar) {
+        const anchor = document.getElementById('sub-search') || document.querySelector('#tab-subscribers input');
+        if (!anchor) return;
+        bar = document.createElement('div');
+        bar.id = 'amiri-stats-bar';
+        bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0;padding:8px 12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;font-size:12px;flex-wrap:wrap;';
+        anchor.parentElement.parentElement.insertBefore(bar, anchor.parentElement);
+      }
+      bar.innerHTML =
+        '<span>👥 الكل: <b>' + subs.length + '</b></span>' +
+        '<span style="color:#10b981;">✅ نشط: <b>' + active + '</b></span>' +
+        '<span style="color:#ef4444;">⛔ موقوف: <b>' + stopped + '</b></span>' +
+        '<button type="button" id="amiri-backup-btn" style="padding:4px 10px;border:none;border-radius:8px;background:#f59e0b;color:#000;font-weight:bold;font-size:11px;cursor:pointer;">💾 نسخ احتياطي</button>';
+      document.getElementById('amiri-backup-btn').onclick = function() {
+        const blob = new Blob([JSON.stringify(subs, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'amiri-subscribers-' + new Date().toISOString().slice(0, 10) + '.json';
+        a.click();
+        if (typeof showToast === 'function') showToast('✅ تم حفظ النسخة الاحتياطية');
+      };
+    };
+  }
+})();
+</script>
+
 </body>
 </html>
