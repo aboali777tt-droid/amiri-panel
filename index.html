@@ -597,7 +597,28 @@
       const devId = document.getElementById('gen-devid').value.trim().toUpperCase();
       if (!name) return showToast('⚠️ أدخل اسم المشترك أولاً');
 
-      const code = generateActivationCode();
+        let cfPass = localStorage.getItem('amiri_cf_pass') || '';
+    if (!cfPass) {
+      cfPass = prompt('أدخل كلمة مرور سيرفر التفعيل (تُحفظ مرة واحدة فقط):') || '';
+      if (cfPass) localStorage.setItem('amiri_cf_pass', cfPass);
+    }
+    let code = generateActivationCode();
+    try {
+      const cfRes = await fetch('https://amiri-proxy.vercel.app/api/admin/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pass': cfPass },
+        body: JSON.stringify({ customer_name: name, phone: phone || '700000000', device_id: devId, max_devices: 3 })
+      });
+      const cfData = await cfRes.json();
+      if (!cfData.ok) {
+        if (cfRes.status === 401 || cfRes.status === 403) localStorage.removeItem('amiri_cf_pass');
+        return showToast('❌ خطأ سيرفر التفعيل: ' + (cfData.error || 'تحقق من كلمة المرور'));
+      }
+      code = cfData.license_code || cfData.code || code;
+    } catch (e) {
+      return showToast('❌ تعذر الاتصال بسيرفر التفعيل');
+    }
+
       const newSub = {
         id: 'SUB_' + Date.now(),
         name,
