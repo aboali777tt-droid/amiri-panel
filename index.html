@@ -604,7 +604,7 @@
     }
     let code = generateActivationCode();
     try {
-      const cfRes = await fetch('https://amiri-proxy.vercel.app/api/admin/create', {
+      const cfRes = await fetch('/api/admin/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-admin-pass': cfPass },
         body: JSON.stringify({ customer_name: name, phone: phone || '700000000', device_id: devId, max_devices: 3 })
