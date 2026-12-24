@@ -1185,7 +1185,7 @@
           🕒 آخر نسخة: ${it.dateLabel || it.updatedAt || '-'} | الحجم: ${it.sizeKB || 1} KB
         </div>
         <div class="ac-actions">
-          <button class="ac-btn ac-btn-dl" onclick="downloadClientBackup(${idx})">⬇️ تحميل ملف النسخة</button>
+          <button type="button" onclick="generateRestoreCode(${idx}, this)" style="flex:1;padding:10px;border:none;border-radius:10px;background:#f59e0b;color:#000;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;">🔑 كود استعادة</button><button class="ac-btn ac-btn-dl" onclick="downloadClientBackup(${idx})">⬇️ تحميل ملف النسخة</button>
           <button class="ac-btn ac-btn-cp" onclick="copyClientEmail('${String(it.email || '').replace(/'/g, '')}')">📋 نسخ البريد</button>
         </div>
       </div>
@@ -1254,6 +1254,52 @@
       window.open(url, '_blank');
     }
     if (typeof showToast === 'function') showToast('🌐 جاري الفتح في كروم (وتم نسخ الرابط احتياطياً)');
+  }
+</script>
+<script>
+  async function generateRestoreCode(idx, btnEl) {
+    const it = (window.__amiriBackupsCache || [])[idx];
+    if (!it || !it.backupJson) {
+      if (typeof showToast === 'function') showToast('❌ لا توجد بيانات نسخة لهذا العميل');
+      return;
+    }
+    const origText = btnEl ? btnEl.innerHTML : '';
+    if (btnEl) { btnEl.disabled = true; btnEl.innerHTML = '⏳ جاري التوليد...'; }
+    try {
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      const now = Date.now();
+      const expiresAt = now + (15 * 60 * 1000);
+      const payload = {
+        email: String(it.email || '').trim().toLowerCase(),
+        deviceId: String(it.deviceId || ''),
+        backupJson: it.backupJson,
+        createdAt: now,
+        expiresAt: expiresAt
+      };
+      const res = await firebaseRequest(token =>
+        fetch(`${FIREBASE_DB_URL}/amiri_restore_tokens/${code}.json?auth=${encodeURIComponent(token)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        })
+      );
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+
+      const msg = `🔑 كود استعادة النسخة الاحتياطية (دفتر حسابات العامري):\n📧 البريد: ${it.email || '-'}\n🔢 الكود المؤقت: ${code}\n⏳ صالح لمدة 15 دقيقة ولمرة واحدة فقط.`;
+      try { if (navigator.clipboard) await navigator.clipboard.writeText(msg); } catch (e) {}
+
+      if (btnEl) {
+        btnEl.innerHTML = `✅ الكود: ${code}`;
+        btnEl.style.background = '#16a34a';
+        btnEl.style.color = '#fff';
+      }
+      if (typeof showToast === 'function') showToast(`✅ تم توليد الكود (${code}) ونسخ رسالة العميل`);
+    } catch (e) {
+      if (typeof showToast === 'function') showToast('❌ فشل توليد الكود: ' + (e.message || e));
+      if (btnEl) btnEl.innerHTML = origText;
+    } finally {
+      if (btnEl) btnEl.disabled = false;
+    }
   }
 </script>
 <!-- === END AMIRI CLOUD BACKUPS MODAL V1 === -->
