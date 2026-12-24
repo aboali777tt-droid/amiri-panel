@@ -1197,19 +1197,48 @@
     if (typeof showToast === 'function') showToast('تم نسخ البريد: ' + email);
   }
 
-  function downloadClientBackup(idx) {
+  async function downloadClientBackup(idx) {
     const it = window.__amiriBackupsCache[idx];
     if (!it || !it.backupJson) return;
-    const blob = new Blob([it.backupJson], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
     const cleanName = String(it.email || it.deviceId || 'client').replace(/[^a-zA-Z0-9._-]/g, '_');
-    a.href = url;
-    a.download = `Amiri_Restore_${cleanName}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    const fileName = `Amiri_Restore_${cleanName}.json`;
+
+    // 1) مشاركة الملف مباشرة (واتساب / مدير الملفات)
+    try {
+      const file = new File([it.backupJson], fileName, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: fileName, files: [file] });
+        if (typeof showToast === 'function') showToast('✅ تم تجهيز ومشاركة ملف النسخة');
+        return;
+      }
+    } catch (e) {}
+
+    // 2) مشاركة كنص إذا لم يدعم التطبيق مشاركة الملفات
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: fileName, text: it.backupJson });
+        if (typeof showToast === 'function') showToast('✅ تمت مشاركة بيانات النسخة');
+        return;
+      }
+    } catch (e) {}
+
+    // 3) التحميل التقليدي + النسخ للحافظة كخطة بديلة
+    try {
+      const blob = new Blob([it.backupJson], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } catch (e) {}
+
+    try {
+      if (navigator.clipboard) await navigator.clipboard.writeText(it.backupJson);
+      if (typeof showToast === 'function') showToast('✅ تم حفظ ونسخ ملف النسخة: ' + fileName);
+    } catch (e) {}
   }
 </script>
 <!-- === END AMIRI CLOUD BACKUPS MODAL V1 === -->
