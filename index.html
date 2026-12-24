@@ -1126,6 +1126,7 @@
     </div>
     <div class="ac-search-wrap">
       <input id="acSearchInput" class="ac-search" type="text" placeholder="ابحث بالبريد الإلكتروني أو معرّف الجهاز..." oninput="renderAmiriBackupsList()" />
+      <button type="button" onclick="openPanelInChrome()" style="margin-top:8px;width:100%;padding:9px;border:none;border-radius:10px;background:#2563eb;color:#fff;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;">🌐 فتح اللوحة في كروم لتحميل الملفات (.json)</button>
     </div>
     <div id="acBackupsList" class="ac-list">جاري التحميل...</div>
   </div>
@@ -1239,6 +1240,20 @@
       if (navigator.clipboard) await navigator.clipboard.writeText(it.backupJson);
       if (typeof showToast === 'function') showToast('✅ تم حفظ ونسخ ملف النسخة: ' + fileName);
     } catch (e) {}
+  }
+</script>
+<script>
+  function openPanelInChrome() {
+    const url = window.location.href;
+    try { if (navigator.clipboard) navigator.clipboard.writeText(url); } catch (e) {}
+    if (/^https?:\/\//i.test(url)) {
+      const clean = url.replace(/^https?:\/\//i, '');
+      const scheme = url.startsWith('https') ? 'https' : 'http';
+      window.location.href = `intent://${clean}#Intent;scheme=${scheme};package=com.android.chrome;end`;
+    } else {
+      window.open(url, '_blank');
+    }
+    if (typeof showToast === 'function') showToast('🌐 جاري الفتح في كروم (وتم نسخ الرابط احتياطياً)');
   }
 </script>
 <!-- === END AMIRI CLOUD BACKUPS MODAL V1 === -->
