@@ -1063,5 +1063,156 @@
 })();
 </script>
 
+
+<!-- === AMIRI CLOUD BACKUPS MODAL V1 === -->
+<style>
+  #amiriCloudBtn {
+    position: fixed; left: 16px; bottom: 82px; z-index: 9990;
+    background: linear-gradient(135deg, #059669, #10b981); color: #fff;
+    border: none; border-radius: 999px; padding: 10px 16px;
+    font-family: inherit; font-size: 13px; font-weight: 700;
+    box-shadow: 0 6px 18px rgba(5,150,105,0.4); cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+  #amiriCloudModal {
+    display: none; position: fixed; inset: 0; z-index: 9999;
+    background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(4px);
+    align-items: center; justify-content: center; padding: 14px;
+  }
+  #amiriCloudModal.open { display: flex; }
+  .ac-box {
+    width: 100%; max-width: 480px; max-height: 85vh;
+    background: #ffffff; border-radius: 18px; overflow: hidden;
+    display: flex; flex-direction: column; direction: rtl;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+  }
+  .ac-head {
+    background: #0f172a; color: #fff; padding: 14px 16px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .ac-head h3 { margin: 0; font-size: 15px; }
+  .ac-close {
+    background: #ef4444; color: #fff; border: none; border-radius: 8px;
+    padding: 5px 10px; font-weight: 700; cursor: pointer;
+  }
+  .ac-search-wrap { padding: 12px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+  .ac-search {
+    width: 100%; box-sizing: border-box; padding: 10px 12px;
+    border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14px; font-family: inherit;
+  }
+  .ac-list { padding: 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+  .ac-card {
+    border: 1px solid #e2e8f0; border-right: 4px solid #10b981;
+    border-radius: 12px; padding: 12px; background: #fff;
+  }
+  .ac-email { font-weight: 700; color: #0f172a; font-size: 14px; word-break: break-all; }
+  .ac-meta { font-size: 12px; color: #475569; margin: 6px 0 10px; line-height: 1.6; }
+  .ac-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ac-btn {
+    flex: 1; border: none; border-radius: 8px; padding: 8px 10px;
+    font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .ac-btn-dl { background: #10b981; color: #fff; }
+  .ac-btn-cp { background: #e0f2fe; color: #0369a1; }
+</style>
+
+<button id="amiriCloudBtn" onclick="openAmiriCloudBackups()">☁️ النسخ السحابية</button>
+
+<div id="amiriCloudModal">
+  <div class="ac-box">
+    <div class="ac-head">
+      <h3>☁️ استعادة نسخ العملاء (Firebase)</h3>
+      <button class="ac-close" onclick="closeAmiriCloudBackups()">إغلاق</button>
+    </div>
+    <div class="ac-search-wrap">
+      <input id="acSearchInput" class="ac-search" type="text" placeholder="ابحث بالبريد الإلكتروني أو معرّف الجهاز..." oninput="renderAmiriBackupsList()" />
+    </div>
+    <div id="acBackupsList" class="ac-list">جاري التحميل...</div>
+  </div>
+</div>
+
+<script>
+  window.__amiriBackupsCache = [];
+
+  function closeAmiriCloudBackups() {
+    document.getElementById('amiriCloudModal').classList.remove('open');
+  }
+
+  async function openAmiriCloudBackups() {
+    document.getElementById('amiriCloudModal').classList.add('open');
+    const listEl = document.getElementById('acBackupsList');
+    listEl.innerHTML = '<div style="text-align:center;padding:20px;color:#64748b;">جاري جلب النسخ السحابية...</div>';
+    try {
+      const res = await firebaseRequest(token =>
+        fetch(`${FIREBASE_DB_URL}/amiri_backups.json?auth=${encodeURIComponent(token)}&t=${Date.now()}`)
+      );
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const arr = [];
+      if (data && typeof data === 'object') {
+        Object.keys(data).forEach(k => {
+          if (data[k] && typeof data[k] === 'object') {
+            arr.push(Object.assign({ _key: k }, data[k]));
+          }
+        });
+      }
+      arr.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+      window.__amiriBackupsCache = arr;
+      renderAmiriBackupsList();
+    } catch (e) {
+      listEl.innerHTML = '<div style="text-align:center;padding:20px;color:#dc2626;">تعذّر جلب النسخ. تأكد من نشر قواعد amiri_backups في Firebase.</div>';
+    }
+  }
+
+  function renderAmiriBackupsList() {
+    const q = (document.getElementById('acSearchInput').value || '').trim().toLowerCase();
+    const listEl = document.getElementById('acBackupsList');
+    const items = window.__amiriBackupsCache.filter(it => {
+      if (!q) return true;
+      return String(it.email || '').toLowerCase().includes(q) ||
+             String(it.deviceId || '').toLowerCase().includes(q);
+    });
+    if (!items.length) {
+      listEl.innerHTML = '<div style="text-align:center;padding:20px;color:#64748b;">لا توجد نسخ مطابقة حالياً.</div>';
+      return;
+    }
+    listEl.innerHTML = items.map((it, idx) => `
+      <div class="ac-card">
+        <div class="ac-email">📧 ${it.email || 'بدون بريد'}</div>
+        <div class="ac-meta">
+          📱 الجهاز: <b>${it.deviceId || '-'}</b><br/>
+          🕒 آخر نسخة: ${it.dateLabel || it.updatedAt || '-'} | الحجم: ${it.sizeKB || 1} KB
+        </div>
+        <div class="ac-actions">
+          <button class="ac-btn ac-btn-dl" onclick="downloadClientBackup(${idx})">⬇️ تحميل ملف النسخة</button>
+          <button class="ac-btn ac-btn-cp" onclick="copyClientEmail('${String(it.email || '').replace(/'/g, '')}')">📋 نسخ البريد</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function copyClientEmail(email) {
+    if (!email) return;
+    navigator.clipboard && navigator.clipboard.writeText(email);
+    if (typeof showToast === 'function') showToast('تم نسخ البريد: ' + email);
+  }
+
+  function downloadClientBackup(idx) {
+    const it = window.__amiriBackupsCache[idx];
+    if (!it || !it.backupJson) return;
+    const blob = new Blob([it.backupJson], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const cleanName = String(it.email || it.deviceId || 'client').replace(/[^a-zA-Z0-9._-]/g, '_');
+    a.href = url;
+    a.download = `Amiri_Restore_${cleanName}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+</script>
+<!-- === END AMIRI CLOUD BACKUPS MODAL V1 === -->
+
 </body>
 </html>
