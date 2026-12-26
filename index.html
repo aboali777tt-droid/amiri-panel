@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="إدارة العامري" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com;" />
   <title>إدارة العامري Pro — لوحة التحكم السحابية</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -216,6 +222,7 @@
         </div>
       </div>
       <div class="top-actions">
+        <button type="button" class="ic-btn" title="كلمة مرور سيرفر التفعيل" onclick="manageCfPassword()">🔑</button>
         <button type="button" class="ic-btn" title="تحديث البيانات" onclick="loadAllCloudData(true)">🔄</button>
         <button type="button" class="ic-btn logout" title="تسجيل الخروج" onclick="lockAdminPanel()">⏻</button>
       </div>
@@ -257,6 +264,12 @@
         <input type="text" id="sub-search" class="search-input" placeholder="🔍 ابحث بالاسم أو الهاتف أو الكود أو المعرّف..." oninput="renderSubscribers()" />
         <button type="button" class="add-sub-btn" onclick="openAddSubscriberModal()">+ يدوي</button>
       </div>
+      <div id="sub-filter-chips" style="display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;padding-bottom:2px;">
+        <button type="button" class="sub-act-btn go" data-st="all" onclick="setSubFilter('all', this)">الكل</button>
+        <button type="button" class="sub-act-btn" data-st="active" onclick="setSubFilter('active', this)">✅ نشط</button>
+        <button type="button" class="sub-act-btn" data-st="trial" onclick="setSubFilter('trial', this)">⏳ تجريبي</button>
+        <button type="button" class="sub-act-btn" data-st="suspended" onclick="setSubFilter('suspended', this)">⛔ موقوف</button>
+      </div>
       <div id="subscribers-list"></div>
     </section>
 
@@ -287,8 +300,12 @@
     <section id="tab-updates" class="tab-page">
       <div class="panel-card">
         <div class="card-title">☁️ مركز تحديث التطبيق (APK / MediaFire)</div>
-        <div class="field"><label>رقم الإصدار الجديد</label><input type="text" id="upd-version" dir="ltr" placeholder="1.2" /></div>
-        <div class="field"><label>رابط التحميل المباشر (MediaFire أو APK)</label><input type="url" id="upd-url" dir="ltr" placeholder="https://www.mediafire.com/file/..." /></div>
+        <div class="field"><label>رقم الإصدار الجديد</label><input type="text" id="upd-version" dir="ltr" placeholder="2.4" /></div>
+        <div class="field">
+          <label>رابط التحميل المباشر لملف APK (يفضّل GitHub Releases)</label>
+          <input type="url" id="upd-url" dir="ltr" placeholder="https://github.com/.../releases/download/.../Daftar-Amiri-Pro.apk" />
+          <div style="font-size:11.5px;color:var(--muted);margin-top:4px;font-weight:700;">💡 للتحديث المباشر من داخل التطبيق بدون متصفح، استخدم رابط .apk مباشر ينتهي بـ .apk (مثل GitHub Releases) وليس رابط صفحة MediaFire.</div>
+        </div>
         <div class="field"><label>ما الجديد في هذا الإصدار؟</label><textarea id="upd-notes" placeholder="• تحسينات ومزايا جديدة"></textarea></div>
         <div class="toggle-row">
           <span>🔒 فرض التحديث الإجباري</span>
@@ -591,33 +608,54 @@
       }
     }
 
+    function manageCfPassword() {
+      const current = localStorage.getItem('amiri_cf_pass') || '';
+      const msg = current
+        ? 'توجد كلمة مرور محفوظة لسيرفر التفعيل.\nأدخل كلمة مرور جديدة لتغييرها، أو اكتب "مسح" لحذفها:'
+        : 'أدخل كلمة مرور سيرفر التفعيل لحفظها محلياً:';
+      const val = prompt(msg);
+      if (val === null) return;
+      const clean = val.trim();
+      if (!clean || clean === 'مسح') {
+        localStorage.removeItem('amiri_cf_pass');
+        showToast('🗑️ تم مسح كلمة مرور سيرفر التفعيل المحفوظة');
+      } else {
+        localStorage.setItem('amiri_cf_pass', clean);
+        showToast('🔑 تم تحديث كلمة مرور سيرفر التفعيل');
+      }
+    }
+
     async function generateAndRegisterSubscriber() {
       const name = document.getElementById('gen-name').value.trim();
       const phone = document.getElementById('gen-phone').value.trim();
       const devId = document.getElementById('gen-devid').value.trim().toUpperCase();
       if (!name) return showToast('⚠️ أدخل اسم المشترك أولاً');
 
-        let cfPass = localStorage.getItem('amiri_cf_pass') || '';
-    if (!cfPass) {
-      cfPass = prompt('أدخل كلمة مرور سيرفر التفعيل (تُحفظ مرة واحدة فقط):') || '';
-      if (cfPass) localStorage.setItem('amiri_cf_pass', cfPass);
-    }
-    let code = generateActivationCode();
-    try {
-      const cfRes = await fetch('/api/admin/create', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-pass': cfPass },
-        body: JSON.stringify({ customer_name: name, phone: phone || '700000000', device_id: devId, max_devices: 3 })
-      });
-      const cfData = await cfRes.json();
-      if (!cfData.ok) {
-        if (cfRes.status === 401 || cfRes.status === 403) localStorage.removeItem('amiri_cf_pass');
-        return showToast('❌ خطأ سيرفر التفعيل: ' + (cfData.error || 'تحقق من كلمة المرور'));
+      let cfPass = localStorage.getItem('amiri_cf_pass') || '';
+      if (!cfPass) {
+        cfPass = prompt('أدخل كلمة مرور سيرفر التفعيل (تُحفظ مرة واحدة فقط):') || '';
+        if (cfPass) localStorage.setItem('amiri_cf_pass', cfPass);
       }
-      code = cfData.license_code || cfData.code || code;
-    } catch (e) {
-      return showToast('❌ تعذر الاتصال بسيرفر التفعيل');
-    }
+      if (!cfPass) return showToast('⚠️ يجب إدخال كلمة مرور سيرفر التفعيل أولاً');
+
+      let code = '';
+      try {
+        const cfRes = await fetch('/api/admin/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-pass': cfPass },
+          body: JSON.stringify({ customer_name: name, phone: phone || '700000000', device_id: devId, max_devices: 3 })
+        });
+        let cfData = {};
+        try { cfData = await cfRes.json(); } catch (_) {}
+        if (!cfRes.ok || !cfData.ok) {
+          if (cfRes.status === 401 || cfRes.status === 403) localStorage.removeItem('amiri_cf_pass');
+          return showToast('❌ خطأ سيرفر التفعيل: ' + (cfData.error || ('HTTP ' + cfRes.status)));
+        }
+        code = (cfData.license_code || cfData.code || '').trim().toUpperCase();
+        if (!code) return showToast('❌ لم يرجع السيرفر كود تفعيل صالحاً');
+      } catch (e) {
+        return showToast('❌ تعذر الاتصال بسيرفر التفعيل');
+      }
 
       const newSub = {
         id: 'SUB_' + Date.now(),
@@ -633,20 +671,31 @@
         createdAt: new Date().toISOString().slice(0, 10)
       };
 
+      document.getElementById('gen-result-code').textContent = code;
+      document.getElementById('gen-result').style.display = 'block';
+      copyText(code);
+
       panelState.subscribers.unshift(newSub);
       if (await saveCloudNode('subscribers', arrayToMap(panelState.subscribers))) {
         document.getElementById('gen-name').value = '';
         document.getElementById('gen-phone').value = '';
         document.getElementById('gen-devid').value = '';
-        document.getElementById('gen-result-code').textContent = code;
-        document.getElementById('gen-result').style.display = 'block';
         renderSubscribers();
-        copyText(code);
         showToast(`⚡ تم التوليد والحفظ ونسخ الكود: ${code}`);
+      } else {
+        showToast(`⚠️ أُنشئ الكود (${code}) ونسخ، لكن تعذر حفظه في سجل اللوحة — احفظه!`);
       }
     }
 
     function renderAllUI() { renderSubscribers(); renderRequests(); renderNotifForm(); renderUpdateForm(); }
+
+    let _subStatusFilter = 'all';
+    function setSubFilter(status, btn) {
+      _subStatusFilter = status || 'all';
+      document.querySelectorAll('#sub-filter-chips button').forEach(b => b.classList.remove('go'));
+      if (btn) btn.classList.add('go');
+      renderSubscribers();
+    }
 
     function renderSubscribers() {
       checkLegacyImportBanner();
@@ -657,14 +706,16 @@
       document.getElementById('st-trial').textContent = list.filter(s => s.status === 'trial').length;
       document.getElementById('st-stopped').textContent = list.filter(s => s.status === 'suspended').length;
 
-      const filtered = list.filter(s =>
-        !q ||
-        (s.name || '').toLowerCase().includes(q) ||
-        (s.phone || '').includes(q) ||
-        (s.code || '').toLowerCase().includes(q) ||
-        (s.deviceId || '').toLowerCase().includes(q) ||
-        getSubDevices(s).some(d => d.toLowerCase().includes(q))
-      );
+      const filtered = list.filter(s => {
+        const statusOk = _subStatusFilter === 'all' || s.status === _subStatusFilter;
+        const searchOk = !q ||
+          (s.name || '').toLowerCase().includes(q) ||
+          (s.phone || '').includes(q) ||
+          (s.code || '').toLowerCase().includes(q) ||
+          (s.deviceId || '').toLowerCase().includes(q) ||
+          getSubDevices(s).some(d => d.toLowerCase().includes(q));
+        return statusOk && searchOk;
+      });
       const box = document.getElementById('subscribers-list');
       if (!filtered.length) {
         box.innerHTML = '<div class="panel-card" style="text-align:center;color:var(--muted);font-weight:700;">لا يوجد مشتركين حالياً</div>';
@@ -695,7 +746,7 @@
               ${devs.map(d => `<span class="dev-pill" onclick="copyText(${handlerArg(d)})">${esc(d)} 📋</span>`).join('')}
             </div>
             <div class="sub-actions">
-              ${s.code ? `<button type="button" class="sub-act-btn wa" onclick="copyText(${handlerArg(s.code)})">📋 نسخ الكود</button>` : `<button type="button" class="sub-act-btn" onclick="openAddSubscriberModal(${handlerArg(s.id)})">✏️ تعديل</button>`}
+              ${s.code ? `<button type="button" class="sub-act-btn wa" onclick="copyText(${handlerArg(s.code)})">📋 نسخ الكود</button>` : `<button type="button" class="sub-act-btn" disabled style="opacity:.45;">بدون كود</button>`}
               <button type="button" class="sub-act-btn go" onclick="transferDevice(${handlerArg(s.id)})">📱 نقل لجهاز</button>
               <button type="button" class="sub-act-btn warn" onclick="resetDevices(${handlerArg(s.id)})">♻️ تصفير</button>
               <button type="button" class="sub-act-btn ${s.status === 'suspended' ? 'go' : 'stop'}" onclick="toggleSubStatus(${handlerArg(s.id)})">${s.status === 'suspended' ? '✅ تفعيل' : '⛔ إيقاف'}</button>
@@ -716,7 +767,7 @@
       s.devices = clean ? [clean] : [];
       if (await saveCloudNode('subscribers', arrayToMap(panelState.subscribers))) {
         renderSubscribers();
-        showToast('📱 تم نقل الاشتراك للجهاز الجديد');
+        showToast('📱 تم نقل الجهاز في سجل اللوحة فقط (سيرفر التفعيل لا يدعم النقل تلقائياً بعد)');
       }
     }
 
@@ -728,7 +779,7 @@
       s.devices = [];
       if (await saveCloudNode('subscribers', arrayToMap(panelState.subscribers))) {
         renderSubscribers();
-        showToast('♻️ تم تصفير الأجهزة بنجاح');
+        showToast('♻️ تم تصفير الأجهزة في سجل اللوحة فقط (سيرفر التفعيل لم يُعدّل)');
       }
     }
 
@@ -781,21 +832,59 @@
         });
       }
       if (await saveCloudNode('subscribers', arrayToMap(panelState.subscribers))) {
-        renderSubscribers(); closeSubModal(); showToast('✅ تم الحفظ بأمان');
+        renderSubscribers(); closeSubModal();
+        showToast(editId ? '✅ تم تحديث سجل المشترك' : '⚠️ حُفظ باللوحة فقط! لتفعيل التطبيق أنشئ الكود من خانة التوليد بالأعلى');
       }
     }
 
     async function toggleSubStatus(id) {
       const s = panelState.subscribers.find(x => x.id === id);
-      if (!s) return;
-      s.status = s.status === 'suspended' ? 'active' : 'suspended';
+      if (!s) return false;
+      const prevStatus = s.status;
+      s.status = prevStatus === 'suspended' ? 'active' : 'suspended';
       if (await saveCloudNode('subscribers', arrayToMap(panelState.subscribers))) {
         renderSubscribers(); showToast(s.status === 'active' ? '✅ تم التفعيل' : '⛔ تم الإيقاف');
+        return true;
       }
+      s.status = prevStatus;
+      showToast('❌ تعذر حفظ تغيير الحالة في السحابة');
+      return false;
     }
 
     async function deleteSubscriber(id) {
+      const s = panelState.subscribers.find(x => x.id === id);
+      if (!s) return;
       if (!confirm('حذف المشترك نهائياً؟')) return;
+
+      if (s.code) {
+        let cfPass = localStorage.getItem('amiri_cf_pass') || '';
+        if (!cfPass) {
+          cfPass = prompt('لإيقاف كود المشترك في سيرفر التفعيل قبل الحذف، أدخل كلمة مرور السيرفر (أو إلغاء للحذف من اللوحة فقط):') || '';
+          if (cfPass) localStorage.setItem('amiri_cf_pass', cfPass);
+        }
+        let serverSuspended = false;
+        if (cfPass) {
+          try {
+            const cfRes = await fetch('/api/admin/update', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-admin-pass': cfPass },
+              body: JSON.stringify({ license_code: s.code, action: 'suspend' })
+            });
+            let cfData = {};
+            try { cfData = await cfRes.json(); } catch (_) {}
+            if (cfRes.ok && cfData.ok !== false) {
+              serverSuspended = true;
+            } else if (cfRes.status === 401 || cfRes.status === 403) {
+              localStorage.removeItem('amiri_cf_pass');
+            }
+          } catch (_) {}
+        }
+        if (!serverSuspended) {
+          const cont = confirm('⚠️ تعذر إيقاف الكود في سيرفر التفعيل — قد يبقى الكود شغالاً لدى العميل!\nهل تريد المتابعة وحذفه من سجل اللوحة فقط؟');
+          if (!cont) return;
+        }
+      }
+
       panelState.subscribers = panelState.subscribers.filter(x => x.id !== id);
       if (await saveCloudNode('subscribers', arrayToMap(panelState.subscribers))) {
         renderSubscribers(); showToast('🗑️ تم الحذف');
@@ -825,17 +914,56 @@
     async function approveRequest(reqId) {
       const idx = panelState.requests.findIndex(r => r.id === reqId);
       if (idx === -1) return;
-      const [req] = panelState.requests.splice(idx, 1);
-      const dev = (req.deviceId || '').toUpperCase();
+      const req = panelState.requests[idx];
+      const dev = (req.deviceId || '').trim().toUpperCase();
+      let cfPass = localStorage.getItem('amiri_cf_pass') || '';
+      if (!cfPass) {
+        cfPass = prompt('أدخل كلمة مرور سيرفر التفعيل (تُحفظ مرة واحدة فقط):') || '';
+        if (cfPass) localStorage.setItem('amiri_cf_pass', cfPass);
+      }
+      if (!cfPass) return showToast('⚠️ يجب إدخال كلمة مرور سيرفر التفعيل للموافقة وإنشاء كود حقيقي');
+
+      let code = '';
+      try {
+        const cfRes = await fetch('/api/admin/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-pass': cfPass },
+          body: JSON.stringify({
+            customer_name: req.name || 'مشترك جديد',
+            phone: req.phone || '700000000',
+            device_id: dev,
+            max_devices: 3
+          })
+        });
+        let cfData = {};
+        try { cfData = await cfRes.json(); } catch (_) {}
+        if (!cfRes.ok || !cfData.ok) {
+          if (cfRes.status === 401 || cfRes.status === 403) localStorage.removeItem('amiri_cf_pass');
+          return showToast('❌ فشل التفعيل في السيرفر: ' + (cfData.error || ('HTTP ' + cfRes.status)));
+        }
+        code = (cfData.license_code || cfData.code || '').trim().toUpperCase();
+        if (!code) return showToast('❌ لم يرجع السيرفر كود تفعيل صالحاً');
+      } catch (e) {
+        return showToast('❌ تعذر الاتصال بسيرفر التفعيل — لم يُحذف الطلب');
+      }
+
+      const curIdx = panelState.requests.findIndex(r => r.id === reqId);
+      if (curIdx !== -1) panelState.requests.splice(curIdx, 1);
       panelState.subscribers.unshift({
         id: 'SUB_' + Date.now(), name: req.name || 'مشترك جديد', phone: req.phone || '',
-        email: '', code: generateActivationCode(), deviceId: dev, devices: dev ? [dev] : [],
+        email: '', code, deviceId: dev, devices: dev ? [dev] : [],
         maxDevices: 3, status: 'active', quota: 'نسخة كاملة (3 أجهزة)',
         createdAt: new Date().toISOString().slice(0,10)
       });
-      await saveCloudNode('subscribers', arrayToMap(panelState.subscribers));
-      await saveCloudNode('requests', arrayToMap(panelState.requests));
-      renderAllUI(); showToast('✅ تم القبول والتفعيل');
+      const savedSubs = await saveCloudNode('subscribers', arrayToMap(panelState.subscribers));
+      const savedReqs = await saveCloudNode('requests', arrayToMap(panelState.requests));
+      renderAllUI();
+      copyText(code);
+      if (savedSubs && savedReqs) {
+        showToast(`✅ تم القبول والتفعيل ونسخ الكود: ${code}`);
+      } else {
+        showToast(`⚠️ أُنشئ الكود في السيرفر (${code}) ونسخ، لكن تعذر تحديث بعض بيانات اللوحة`);
+      }
     }
 
     async function rejectRequest(reqId) {
@@ -871,11 +999,11 @@
 
     function renderUpdateForm() {
       const u = panelState.update || {};
-      document.getElementById('upd-version').value = u.version || '1.2';
+      document.getElementById('upd-version').value = u.version || '2.4';
       document.getElementById('upd-url').value = u.url || '';
       document.getElementById('upd-notes').value = u.notes || '';
       document.getElementById('upd-force').checked = u.force !== false;
-      document.getElementById('upd-current-status').innerHTML = u.active ? `<span style="color:var(--green);">🟢 تحديث مفعل (v${esc(u.version)})</span>` : '⚪ لا يوجد تحديث مفعل';
+      document.getElementById('upd-current-status').innerHTML = u.active ? `<span style="color:var(--green);">🟢 تحديث مفعل (v${esc(u.version)}) — ${u.force !== false ? 'إجباري' : 'اختياري'}</span>` : '⚪ لا يوجد تحديث مفعل';
     }
     async function publishUpdate() {
       const version = document.getElementById('upd-version').value.trim();
@@ -883,8 +1011,16 @@
       const notes = document.getElementById('upd-notes').value.trim();
       const force = document.getElementById('upd-force').checked;
       if (!version || !url) return showToast('⚠️ أدخل الإصدار والرابط');
+      if (!/^\d{1,5}(\.\d{1,5}){0,4}$/.test(version)) return showToast('⚠️ صيغة رقم الإصدار غير صحيحة (مثال: 2.4)');
+      if (!/^https:\/\//i.test(url)) return showToast('⚠️ يجب أن يبدأ رابط التحديث بـ https://');
+      const lowerUrl = url.toLowerCase();
+      const looksDirectApk = lowerUrl.endsWith('.apk') || lowerUrl.includes('.apk?') || lowerUrl.includes('/releases/download/');
+      if (!looksDirectApk) {
+        const proceed = confirm('⚠️ الرابط لا يبدو كرابط ملف .apk مباشر (مثل GitHub Releases).\nالروابط مثل صفحات MediaFire أو update.html قد لا تعمل للتحديث المباشر من داخل التطبيق.\nهل تريد المتابعة والنشر؟');
+        if (!proceed) return;
+      }
       panelState.update = { active: true, version, url, notes, force, updatedAt: new Date().toISOString().slice(0,16).replace('T',' ') };
-      if (await saveCloudNode('update', panelState.update)) { renderUpdateForm(); showToast(`🚀 تم نشر التحديث v${version}`); }
+      if (await saveCloudNode('update', panelState.update)) { renderUpdateForm(); showToast(`🚀 تم نشر التحديث v${version} (${force ? 'إجباري' : 'اختياري'})`); }
     }
     async function stopUpdate() {
       panelState.update.active = false;
@@ -917,13 +1053,14 @@
       overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(4px);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;';
       const btnBg = isDanger ? '#ef4444' : '#f59e0b';
       const btnColor = isDanger ? '#fff' : '#000';
+      const safeEsc = (v) => (typeof esc === 'function') ? esc(v) : String(v || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
       overlay.innerHTML =
         '<div style="background:#111827;border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:20px;width:100%;max-width:340px;color:#fff;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.5);font-family:inherit;">' +
-          '<div style="font-size:17px;font-weight:bold;margin-bottom:8px;color:' + (isDanger ? '#f87171' : '#fbbf24') + ';">' + title + '</div>' +
-          '<div style="font-size:14px;color:#d1d5db;line-height:1.6;margin-bottom:18px;white-space:pre-line;">' + message + '</div>' +
+          '<div style="font-size:17px;font-weight:bold;margin-bottom:8px;color:' + (isDanger ? '#f87171' : '#fbbf24') + ';">' + safeEsc(title) + '</div>' +
+          '<div style="font-size:14px;color:#d1d5db;line-height:1.6;margin-bottom:18px;white-space:pre-line;">' + safeEsc(message) + '</div>' +
           '<div style="display:flex;gap:10px;">' +
             '<button id="amiri-cc-cancel" style="flex:1;padding:11px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);color:#e5e7eb;font-weight:bold;cursor:pointer;font-family:inherit;">إلغاء</button>' +
-            '<button id="amiri-cc-ok" style="flex:1;padding:11px;border-radius:10px;border:none;background:' + btnBg + ';color:' + btnColor + ';font-weight:bold;cursor:pointer;font-family:inherit;">' + confirmText + '</button>' +
+            '<button id="amiri-cc-ok" style="flex:1;padding:11px;border-radius:10px;border:none;background:' + btnBg + ';color:' + btnColor + ';font-weight:bold;cursor:pointer;font-family:inherit;">' + safeEsc(confirmText) + '</button>' +
           '</div>' +
         '</div>';
       document.body.appendChild(overlay);
@@ -946,7 +1083,10 @@
       const devInput = document.getElementById('gen-devid');
       const devId = devInput ? devInput.value.trim().toUpperCase() : '';
       if (devId) {
-        const dup = getSubs().find(s => (s.deviceId || '').toUpperCase() === devId);
+        const dup = getSubs().find(s => {
+          const devs = (typeof getSubDevices === 'function') ? getSubDevices(s) : (s.deviceId ? [s.deviceId] : []);
+          return devs.some(d => String(d || '').trim().toUpperCase() === devId);
+        });
         if (dup) {
           const ok = await showCustomConfirm('⚠️ معرّف جهاز مكرر', 'هذا المعرّف مسجّل مسبقاً باسم:\n' + dup.name + '\n\nهل تريد المتابعة وتوليد كود جديد؟', 'متابعة', false);
           if (!ok) return;
@@ -1004,22 +1144,42 @@
     };
   }
 
-  // 3. مزامنة إيقاف/تفعيل المشترك مع سيرفر Cloudflare
+  // 3. مزامنة إيقاف/تفعيل المشترك مع سيرفر التفعيل مع إظهار الأخطاء بوضوح
   const _origToggle = window.toggleSubStatus;
   if (typeof _origToggle === 'function') {
     window.toggleSubStatus = async function(id) {
       const res = await _origToggle.apply(this, arguments);
+      if (res === false) return false;
       try {
         const s = getSubs().find(x => x.id === id);
-        const cfPass = localStorage.getItem('amiri_cf_pass') || '';
-        if (s && s.code && cfPass) {
-          fetch('/api/admin/update', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-admin-pass': cfPass },
-            body: JSON.stringify({ license_code: s.code, action: s.status === 'active' ? 'activate' : 'suspend' })
-          }).catch(() => {});
+        if (!s || !s.code) return res;
+        let cfPass = localStorage.getItem('amiri_cf_pass') || '';
+        if (!cfPass) {
+          cfPass = prompt('أدخل كلمة مرور سيرفر التفعيل لمزامنة الإيقاف/التفعيل:') || '';
+          if (cfPass) localStorage.setItem('amiri_cf_pass', cfPass);
         }
-      } catch (e) {}
+        if (!cfPass) {
+          if (typeof showToast === 'function') showToast('⚠️ تغيّرت الحالة في اللوحة فقط — لم تُزامن مع سيرفر التفعيل');
+          return res;
+        }
+        const cfRes = await fetch('/api/admin/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-pass': cfPass },
+          body: JSON.stringify({ license_code: s.code, action: s.status === 'active' ? 'activate' : 'suspend' })
+        });
+        let cfData = {};
+        try { cfData = await cfRes.json(); } catch (_) {}
+        if (!cfRes.ok || cfData.ok === false) {
+          if (cfRes.status === 401 || cfRes.status === 403) localStorage.removeItem('amiri_cf_pass');
+          if (typeof showToast === 'function') {
+            showToast('⚠️ حُفظت الحالة باللوحة لكن فشلت مزامنة السيرفر: ' + (cfData.error || ('HTTP ' + cfRes.status)));
+          }
+        } else if (typeof showToast === 'function') {
+          showToast(s.status === 'active' ? '✅ تم التفعيل ومزامنة السيرفر' : '⛔ تم الإيقاف ومزامنة السيرفر');
+        }
+      } catch (e) {
+        if (typeof showToast === 'function') showToast('⚠️ تعذر الاتصال بسيرفر التفعيل — تغيّرت الحالة في اللوحة فقط');
+      }
       return res;
     };
   }
@@ -1126,7 +1286,11 @@
     </div>
     <div class="ac-search-wrap">
       <input id="acSearchInput" class="ac-search" type="text" placeholder="ابحث بالبريد الإلكتروني أو معرّف الجهاز..." oninput="renderAmiriBackupsList()" />
-      <button type="button" onclick="openPanelInChrome()" style="margin-top:8px;width:100%;padding:9px;border:none;border-radius:10px;background:#2563eb;color:#fff;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;">🌐 فتح اللوحة في كروم لتحميل الملفات (.json)</button>
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <button type="button" onclick="openAmiriCloudBackups()" style="flex:1;padding:8px;border:none;border-radius:10px;background:#0f172a;color:#fbbf24;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">☁️ النسخ السحابية</button>
+        <button type="button" onclick="openActiveRestoreTokens()" style="flex:1;padding:8px;border:none;border-radius:10px;background:#f59e0b;color:#0f172a;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">🔑 الأكواد المؤقتة</button>
+      </div>
+      <button type="button" onclick="openPanelInChrome()" style="margin-top:6px;width:100%;padding:8px;border:none;border-radius:10px;background:#2563eb;color:#fff;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;">🌐 فتح اللوحة في كروم لتحميل الملفات (.json)</button>
     </div>
     <div id="acBackupsList" class="ac-list">جاري التحميل...</div>
   </div>
@@ -1137,6 +1301,88 @@
 
   function closeAmiriCloudBackups() {
     document.getElementById('amiriCloudModal').classList.remove('open');
+  }
+
+  async function openActiveRestoreTokens() {
+    const listEl = document.getElementById('acBackupsList');
+    const safeEsc = (v) => (typeof esc === 'function') ? esc(v) : String(v || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    const argEsc = (v) => (typeof handlerArg === 'function') ? handlerArg(v) : safeEsc(JSON.stringify(String(v || '')));
+    listEl.innerHTML = '<div style="text-align:center;padding:20px;color:#64748b;">جاري جلب الأكواد المؤقتة...</div>';
+    try {
+      const res = await firebaseRequest(token =>
+        fetch(`${FIREBASE_DB_URL}/amiri_restore_tokens.json?auth=${encodeURIComponent(token)}&t=${Date.now()}`)
+      );
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const now = Date.now();
+      const rows = [];
+      if (data && typeof data === 'object') {
+        Object.keys(data).forEach(code => {
+          const item = data[code];
+          if (item && typeof item === 'object') {
+            rows.push({ code, email: item.email || '-', deviceId: item.deviceId || '-', expiresAt: Number(item.expiresAt || 0) });
+          }
+        });
+      }
+      if (!rows.length) {
+        listEl.innerHTML = '<div style="text-align:center;padding:20px;color:#64748b;">لا توجد أكواد استعادة مؤقتة حالياً ✨</div>';
+        return;
+      }
+      rows.sort((a, b) => b.expiresAt - a.expiresAt);
+      const expiredCodes = rows.filter(r => r.expiresAt <= now).map(r => r.code);
+      const cleanBtn = expiredCodes.length
+        ? `<button type="button" onclick="cleanExpiredRestoreTokens()" style="width:100%;padding:9px;border:none;border-radius:10px;background:#fee2e2;color:#b91c1c;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;margin-bottom:8px;">🧹 مسح الأكواد المنتهية (${expiredCodes.length})</button>`
+        : '';
+      listEl.innerHTML = cleanBtn + rows.map(r => {
+        const minsLeft = Math.ceil((r.expiresAt - now) / 60000);
+        const active = minsLeft > 0;
+        return `
+          <div class="ac-card" style="border-right-color:${active ? '#f59e0b' : '#94a3b8'};">
+            <div class="ac-email">🔢 كود: ${safeEsc(r.code)} <span style="font-size:11px;color:${active ? '#15803d' : '#dc2626'};">(${active ? `متبقي ${minsLeft} د` : 'منتهي'})</span></div>
+            <div class="ac-meta">📧 ${safeEsc(r.email)} | 📱 ${safeEsc(r.deviceId)}</div>
+            <div class="ac-actions">
+              <button type="button" class="ac-btn" style="background:#fee2e2;color:#b91c1c;" onclick="revokeRestoreToken(${argEsc(r.code)})">🗑️ إلغاء وحذف الكود</button>
+            </div>
+          </div>`;
+      }).join('');
+    } catch (e) {
+      listEl.innerHTML = '<div style="text-align:center;padding:20px;color:#dc2626;">تعذّر جلب الأكواد المؤقتة.</div>';
+    }
+  }
+
+  async function revokeRestoreToken(code) {
+    try {
+      const res = await firebaseRequest(token =>
+        fetch(`${FIREBASE_DB_URL}/amiri_restore_tokens/${encodeURIComponent(code)}.json?auth=${encodeURIComponent(token)}`, {
+          method: 'DELETE'
+        })
+      );
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (typeof showToast === 'function') showToast('🗑️ تم إلغاء الكود: ' + code);
+      openActiveRestoreTokens();
+    } catch (e) {
+      if (typeof showToast === 'function') showToast('❌ تعذّر إلغاء الكود');
+    }
+  }
+
+  async function cleanExpiredRestoreTokens() {
+    try {
+      const res = await firebaseRequest(token =>
+        fetch(`${FIREBASE_DB_URL}/amiri_restore_tokens.json?auth=${encodeURIComponent(token)}&t=${Date.now()}`)
+      );
+      const data = await res.json();
+      const now = Date.now();
+      const expired = Object.keys(data || {}).filter(k => Number((data[k] || {}).expiresAt || 0) <= now);
+      await Promise.all(expired.map(code =>
+        firebaseRequest(token =>
+          fetch(`${FIREBASE_DB_URL}/amiri_restore_tokens/${encodeURIComponent(code)}.json?auth=${encodeURIComponent(token)}`, { method: 'DELETE' })
+        )
+      ));
+      if (typeof showToast === 'function') showToast(`🧹 تم مسح ${expired.length} كود منتهي`);
+      openActiveRestoreTokens();
+    } catch (e) {
+      if (typeof showToast === 'function') showToast('❌ تعذّر تنظيف الأكواد');
+    }
   }
 
   async function openAmiriCloudBackups() {
@@ -1165,9 +1411,15 @@
     }
   }
 
+  function findBackupByKey(key) {
+    return (window.__amiriBackupsCache || []).find(it => it && it._key === key) || null;
+  }
+
   function renderAmiriBackupsList() {
     const q = (document.getElementById('acSearchInput').value || '').trim().toLowerCase();
     const listEl = document.getElementById('acBackupsList');
+    const safeEsc = (v) => (typeof esc === 'function') ? esc(v) : String(v || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    const argEsc = (v) => (typeof handlerArg === 'function') ? handlerArg(v) : safeEsc(JSON.stringify(String(v || '')));
     const items = window.__amiriBackupsCache.filter(it => {
       if (!q) return true;
       return String(it.email || '').toLowerCase().includes(q) ||
@@ -1177,16 +1429,18 @@
       listEl.innerHTML = '<div style="text-align:center;padding:20px;color:#64748b;">لا توجد نسخ مطابقة حالياً.</div>';
       return;
     }
-    listEl.innerHTML = items.map((it, idx) => `
+    listEl.innerHTML = items.map((it) => `
       <div class="ac-card">
-        <div class="ac-email">📧 ${it.email || 'بدون بريد'}</div>
+        <div class="ac-email">📧 ${safeEsc(it.email || 'بدون بريد')}</div>
         <div class="ac-meta">
-          📱 الجهاز: <b>${it.deviceId || '-'}</b><br/>
-          🕒 آخر نسخة: ${it.dateLabel || it.updatedAt || '-'} | الحجم: ${it.sizeKB || 1} KB
+          📱 الجهاز: <b>${safeEsc(it.deviceId || '-')}</b><br/>
+          🕒 آخر نسخة: ${safeEsc(it.dateLabel || it.updatedAt || '-')} | الحجم: ${safeEsc(it.sizeKB || 1)} KB
         </div>
         <div class="ac-actions">
-          <button type="button" onclick="generateRestoreCode(${idx}, this)" style="flex:1;padding:10px;border:none;border-radius:10px;background:#f59e0b;color:#000;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;">🔑 كود استعادة</button><button class="ac-btn ac-btn-dl" onclick="downloadClientBackup(${idx})">⬇️ تحميل ملف النسخة</button>
-          <button class="ac-btn ac-btn-cp" onclick="copyClientEmail('${String(it.email || '').replace(/'/g, '')}')">📋 نسخ البريد</button>
+          <button type="button" onclick="generateRestoreCode(${argEsc(it._key)}, this)" style="flex:1;padding:10px;border:none;border-radius:10px;background:#f59e0b;color:#000;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;">🔑 كود استعادة</button>
+          <button type="button" class="ac-btn ac-btn-dl" onclick="downloadClientBackup(${argEsc(it._key)})">⬇️ تحميل ملف النسخة</button>
+          <button type="button" class="ac-btn ac-btn-cp" onclick="copyClientEmail(${argEsc(it.email || '')})">📋 نسخ البريد</button>
+          <button type="button" class="ac-btn" style="background:#fee2e2;color:#b91c1c;flex:0 0 auto;" onclick="deleteClientBackup(${argEsc(it._key)})">🗑️</button>
         </div>
       </div>
     `).join('');
@@ -1198,8 +1452,28 @@
     if (typeof showToast === 'function') showToast('تم نسخ البريد: ' + email);
   }
 
-  async function downloadClientBackup(idx) {
-    const it = window.__amiriBackupsCache[idx];
+  async function deleteClientBackup(key) {
+    const it = findBackupByKey(key);
+    if (!it) return;
+    const ok = confirm(`حذف النسخة السحابية للعميل:\n${it.email || it.deviceId || key}\nنهائياً من Firebase؟`);
+    if (!ok) return;
+    try {
+      const res = await firebaseRequest(token =>
+        fetch(`${FIREBASE_DB_URL}/amiri_backups/${encodeURIComponent(key)}.json?auth=${encodeURIComponent(token)}`, {
+          method: 'DELETE'
+        })
+      );
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      window.__amiriBackupsCache = (window.__amiriBackupsCache || []).filter(x => x._key !== key);
+      renderAmiriBackupsList();
+      if (typeof showToast === 'function') showToast('🗑️ تم حذف النسخة السحابية');
+    } catch (e) {
+      if (typeof showToast === 'function') showToast('❌ تعذّر حذف النسخة: ' + (e.message || e));
+    }
+  }
+
+  async function downloadClientBackup(key) {
+    const it = findBackupByKey(key);
     if (!it || !it.backupJson) return;
     const cleanName = String(it.email || it.deviceId || 'client').replace(/[^a-zA-Z0-9._-]/g, '_');
     const fileName = `Amiri_Restore_${cleanName}.json`;
@@ -1257,8 +1531,17 @@
   }
 </script>
 <script>
-  async function generateRestoreCode(idx, btnEl) {
-    const it = (window.__amiriBackupsCache || [])[idx];
+  function generateSecureSixDigitCode() {
+    if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+      const arr = new Uint32Array(1);
+      window.crypto.getRandomValues(arr);
+      return String(100000 + (arr[0] % 900000));
+    }
+    return String(Math.floor(100000 + Math.random() * 900000));
+  }
+
+  async function generateRestoreCode(key, btnEl) {
+    const it = findBackupByKey(key);
     if (!it || !it.backupJson) {
       if (typeof showToast === 'function') showToast('❌ لا توجد بيانات نسخة لهذا العميل');
       return;
@@ -1266,7 +1549,7 @@
     const origText = btnEl ? btnEl.innerHTML : '';
     if (btnEl) { btnEl.disabled = true; btnEl.innerHTML = '⏳ جاري التوليد...'; }
     try {
-      const code = String(Math.floor(100000 + Math.random() * 900000));
+      const code = generateSecureSixDigitCode();
       const now = Date.now();
       const expiresAt = now + (15 * 60 * 1000);
       const payload = {
@@ -1289,7 +1572,7 @@
       try { if (navigator.clipboard) await navigator.clipboard.writeText(msg); } catch (e) {}
 
       if (btnEl) {
-        btnEl.innerHTML = `✅ الكود: ${code}`;
+        btnEl.textContent = `✅ الكود: ${code}`;
         btnEl.style.background = '#16a34a';
         btnEl.style.color = '#fff';
       }
