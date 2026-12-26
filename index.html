@@ -22,7 +22,7 @@
       --text: #0f172a; --muted: #64748b; --green: #16a34a; --red: #dc2626;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; font-family: 'Cairo', system-ui, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 84px; user-select: none; }
+    body { margin: 0; font-family: 'Cairo', system-ui, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 132px; user-select: none; }
 
     #login-screen {
       position: fixed; inset: 0; z-index: 9999;
@@ -103,7 +103,8 @@
       border: 1.5px solid var(--gold); border-radius: 18px; padding: 15px; margin-bottom: 12px; color: #fff;
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
     }
-    .gen-title { font-size: 15px; font-weight: 900; color: var(--gold-light); margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; }
+    .gen-title { font-size: 13.5px; font-weight: 900; color: var(--gold-light); margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .gen-title .badge { white-space: nowrap; flex-shrink: 0; }
     .gen-input {
       width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.18);
       background: rgba(6, 13, 26, 0.65); color: #fff; font-family: inherit; font-size: 13px;
@@ -224,7 +225,9 @@
       <div class="top-actions">
         <button type="button" class="ic-btn" title="كلمة مرور سيرفر التفعيل" onclick="manageCfPassword()">🔑</button>
         <button type="button" class="ic-btn" title="تحديث البيانات" onclick="loadAllCloudData(true)">🔄</button>
-        <button type="button" class="ic-btn logout" title="تسجيل الخروج" onclick="lockAdminPanel()">⏻</button>
+        <button type="button" class="ic-btn logout" title="تسجيل الخروج" onclick="lockAdminPanel()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
+        </button>
       </div>
     </div>
   </header>
@@ -241,7 +244,7 @@
       <!-- مولّد أكواد التفعيل المدمج (أونلاين + أوفلاين) بنفس الهوية الكحلية والذهبية -->
       <div class="gen-card">
         <div class="gen-title">
-          <span>🔑 مولّد أكواد التفعيل (أونلاين / أوفلاين)</span>
+          <span>🔑 مولّد أكواد التفعيل</span>
           <span class="badge gold">حتى 3 أجهزة</span>
         </div>
         <input type="text" id="gen-name" class="gen-input" placeholder="اسم المشترك (مثال: بقالة الأمانة)" />
@@ -249,8 +252,9 @@
         <input type="text" id="gen-devid" class="gen-input" dir="ltr" placeholder="معرّف جهاز العميل (اختياري للتفعيل أوفلاين)" />
         <button type="button" class="btn-gold" onclick="generateAndRegisterSubscriber()">⚡ توليد كود التفعيل وتسجيل المشترك</button>
         <div id="gen-result" class="gen-result">
-          <div style="font-size:11.5px;color:#cbd5e1;margin-bottom:4px;">تم التوليد والحفظ في السحابة — اضغط لنسخ الكود:</div>
+          <div style="font-size:11.5px;color:#cbd5e1;margin-bottom:4px;">تم التوليد والحفظ — اضغط على الكود لنسخه:</div>
           <div id="gen-result-code" class="gen-result-code" onclick="copyText(this.textContent)"></div>
+          <button type="button" onclick="sendLastGeneratedCodeWa()" style="margin-top:8px;width:100%;padding:8px 12px;border:none;border-radius:10px;background:#16a34a;color:#fff;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;">💬 إرسال الكود عبر واتساب مباشرة</button>
         </div>
       </div>
 
@@ -299,11 +303,15 @@
 
     <section id="tab-updates" class="tab-page">
       <div class="panel-card">
-        <div class="card-title">☁️ مركز تحديث التطبيق (APK / MediaFire)</div>
-        <div class="field"><label>رقم الإصدار الجديد</label><input type="text" id="upd-version" dir="ltr" placeholder="2.4" /></div>
+        <div class="card-title">🚀 مركز التحديث المباشر من داخل التطبيق</div>
+        <div class="field"><label>رقم الإصدار الجديد</label><input type="text" id="upd-version" dir="ltr" placeholder="2.6" /></div>
         <div class="field">
-          <label>رابط التحميل المباشر لملف APK (يفضّل GitHub Releases)</label>
+          <label>رابط التحميل المباشر لملف APK (GitHub Releases)</label>
           <input type="url" id="upd-url" dir="ltr" placeholder="https://github.com/.../releases/download/.../Daftar-Amiri-Pro.apk" />
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <button type="button" class="sub-act-btn go" style="flex:1;" onclick="pasteUpdateUrl()">📋 لصق الرابط</button>
+            <button type="button" class="sub-act-btn stop" style="flex:0 0 auto;padding:7px 14px;" onclick="document.getElementById('upd-url').value=''">✖ مسح</button>
+          </div>
           <div style="font-size:11.5px;color:var(--muted);margin-top:4px;font-weight:700;">💡 للتحديث المباشر من داخل التطبيق بدون متصفح، استخدم رابط .apk مباشر ينتهي بـ .apk (مثل GitHub Releases) وليس رابط صفحة MediaFire.</div>
         </div>
         <div class="field"><label>ما الجديد في هذا الإصدار؟</label><textarea id="upd-notes" placeholder="• تحسينات ومزايا جديدة"></textarea></div>
@@ -671,6 +679,7 @@
         createdAt: new Date().toISOString().slice(0, 10)
       };
 
+      window.__lastGenSub = { name, phone, code };
       document.getElementById('gen-result-code').textContent = code;
       document.getElementById('gen-result').style.display = 'block';
       copyText(code);
@@ -685,6 +694,12 @@
       } else {
         showToast(`⚠️ أُنشئ الكود (${code}) ونسخ، لكن تعذر حفظه في سجل اللوحة — احفظه!`);
       }
+    }
+
+    function sendLastGeneratedCodeWa() {
+      const info = window.__lastGenSub || {};
+      if (!info.code) return showToast('⚠️ لا يوجد كود مولّد حالياً');
+      waContact(info.phone || '', info.name || 'عميلنا العزيز', info.code);
     }
 
     function renderAllUI() { renderSubscribers(); renderRequests(); renderNotifForm(); renderUpdateForm(); }
@@ -997,9 +1012,23 @@
       if (await saveCloudNode('notification', panelState.notification)) { renderNotifForm(); showToast('⛔ تم إيقاف الإشعار'); }
     }
 
+    async function pasteUpdateUrl() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const txt = (await navigator.clipboard.readText()).trim();
+          if (txt) {
+            document.getElementById('upd-url').value = txt;
+            showToast('📋 تم لصق الرابط بنجاح');
+            return;
+          }
+        }
+      } catch (e) {}
+      showToast('اضغط مطوّلاً داخل خانة الرابط واختر «لصق»');
+    }
+
     function renderUpdateForm() {
       const u = panelState.update || {};
-      document.getElementById('upd-version').value = u.version || '2.4';
+      document.getElementById('upd-version').value = u.version || '2.6';
       document.getElementById('upd-url').value = u.url || '';
       document.getElementById('upd-notes').value = u.notes || '';
       document.getElementById('upd-force').checked = u.force !== false;
@@ -1227,12 +1256,12 @@
 <!-- === AMIRI CLOUD BACKUPS MODAL V1 === -->
 <style>
   #amiriCloudBtn {
-    position: fixed; left: 16px; bottom: 82px; z-index: 9990;
+    position: fixed; left: 12px; bottom: 72px; z-index: 9990;
     background: linear-gradient(135deg, #059669, #10b981); color: #fff;
-    border: none; border-radius: 999px; padding: 10px 16px;
-    font-family: inherit; font-size: 13px; font-weight: 700;
-    box-shadow: 0 6px 18px rgba(5,150,105,0.4); cursor: pointer;
-    display: flex; align-items: center; gap: 6px;
+    border: 1.5px solid rgba(255,255,255,0.6); border-radius: 999px; padding: 8px 13px;
+    font-family: inherit; font-size: 12px; font-weight: 800;
+    box-shadow: 0 5px 14px rgba(5,150,105,0.38); cursor: pointer;
+    display: flex; align-items: center; gap: 5px;
   }
   #amiriCloudModal {
     display: none; position: fixed; inset: 0; z-index: 9999;
